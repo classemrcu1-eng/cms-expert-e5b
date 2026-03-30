@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMS Expert — BTS NDRC E5B</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --wp:#00b9eb;--ps:#df0067;--ps-light:#ff4da6;
+  --dark:#0d0f14;--dark2:#13161e;--dark3:#1a1e29;
+  --border:rgba(255,255,255,.07);--text:#e8eaf0;--muted:#6b7280;
+  --green:#22c55e;--red:#ef4444;--gold:#fbbf24;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+
+header{width:100%;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:rgba(13,15,20,.97);backdrop-filter:blur(12px);position:sticky;top:0;z-index:100;gap:10px}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;letter-spacing:-.5px;display:flex;align-items:center;gap:9px;flex-shrink:0}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--wp);box-shadow:0 0 12px var(--wp);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hbadges{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.badge{font-size:.6rem;font-weight:600;padding:3px 8px;border-radius:20px;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap}
+.bwp{background:rgba(0,185,235,.15);color:var(--wp);border:1px solid rgba(0,185,235,.3)}
+.bps{background:rgba(223,0,103,.15);color:var(--ps-light);border:1px solid rgba(223,0,103,.3)}
+.bexam{background:rgba(251,191,36,.12);color:var(--gold);border:1px solid rgba(251,191,36,.25)}
+
+.tab-nav{width:100%;max-width:900px;display:flex;gap:3px;padding:10px 16px 0;border-bottom:1px solid var(--border)}
+.tab-btn{padding:7px 16px;border-radius:8px 8px 0 0;font-size:.78rem;font-weight:600;cursor:pointer;border:1px solid transparent;border-bottom:none;transition:all .2s;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif}
+.tab-btn.active{background:var(--dark2);border-color:var(--border);color:var(--text);border-bottom-color:var(--dark2);margin-bottom:-1px}
+.tab-btn:hover:not(.active){color:var(--text)}
+
+main{width:100%;max-width:900px;display:flex;flex-direction:column;height:calc(100vh - 110px);padding:0 16px}
+.panel{display:none;flex-direction:column;flex:1;overflow:hidden}
+.panel.active{display:flex}
+
+/* CHAT */
+.topic-bar{display:flex;gap:7px;padding:10px 0 8px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.topic-bar::-webkit-scrollbar{display:none}
+.topic-chip{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:7px;border:1px solid var(--border);background:var(--dark2);color:var(--muted);font-size:.72rem;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .2s}
+.topic-chip:hover,.topic-chip.active{border-color:var(--wp);color:var(--wp);background:rgba(0,185,235,.08)}
+
+.chat-container{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding:6px 0 14px;scrollbar-width:thin;scrollbar-color:var(--dark3) transparent}
+.chat-container::-webkit-scrollbar{width:3px}
+.chat-container::-webkit-scrollbar-thumb{background:var(--dark3);border-radius:3px}
+
+.welcome{text-align:center;padding:24px 16px;animation:fadeUp .5s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.welcome h1{font-family:'Syne',sans-serif;font-size:clamp(1.4rem,4vw,2rem);font-weight:800;line-height:1.15;margin-bottom:7px;background:linear-gradient(135deg,#fff 30%,var(--wp));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.welcome p{color:var(--muted);font-size:.87rem;max-width:440px;margin:0 auto 8px;line-height:1.6}
+.exam-info{display:inline-flex;align-items:center;gap:7px;font-size:.72rem;color:var(--gold);background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.2);border-radius:8px;padding:5px 12px;margin-bottom:18px}
+.sug-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:540px;margin:0 auto}
+.sug{padding:11px 13px;border-radius:10px;border:1px solid var(--border);background:var(--dark2);text-align:left;cursor:pointer;transition:all .2s}
+.sug:hover{border-color:rgba(0,185,235,.4);background:rgba(0,185,235,.05);transform:translateY(-2px)}
+.sug-icon{font-size:1rem;margin-bottom:4px;display:block}
+.sug-text{font-size:.76rem;color:var(--text);line-height:1.4}
+
+.message{display:flex;gap:11px;animation:fadeUp .3s ease both}
+.message.user{flex-direction:row-reverse}
+.avatar{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0;margin-top:2px}
+.av-bot{background:linear-gradient(135deg,rgba(0,185,235,.3),rgba(0,185,235,.1));border:1px solid rgba(0,185,235,.3);font-size:.92rem}
+.av-user{background:var(--dark3);border:1px solid var(--border);color:var(--muted);font-size:.65rem;font-weight:700;font-family:'Syne',sans-serif}
+.bubble{max-width:78%;padding:11px 14px;border-radius:11px;font-size:.85rem;line-height:1.65}
+.bb{background:var(--dark2);border:1px solid var(--border);border-radius:4px 11px 11px 11px;color:var(--text)}
+.bu{background:linear-gradient(135deg,rgba(0,185,235,.2),rgba(0,185,235,.1));border:1px solid rgba(0,185,235,.25);border-radius:11px 4px 11px 11px;color:var(--text)}
+.bb strong{color:var(--wp);font-weight:600}
+.bb code{background:rgba(0,185,235,.1);border:1px solid rgba(0,185,235,.2);border-radius:4px;padding:1px 5px;font-family:'Courier New',monospace;font-size:.78rem;color:#7dd3fc}
+.bb ul{padding-left:17px;margin:5px 0}.bb li{margin:3px 0}.bb p{margin:5px 0}.bb p:first-child{margin-top:0}.bb p:last-child{margin-bottom:0}
+.ctag{display:inline-block;font-size:.61rem;font-weight:600;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.twp{background:rgba(0,185,235,.15);color:var(--wp)}.tps{background:rgba(223,0,103,.15);color:var(--ps-light)}.tboth{background:rgba(255,255,255,.08);color:#aaa}
+
+.typing{display:flex;gap:5px;align-items:center;padding:12px 14px}
+.td{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:tb 1.4s ease-in-out infinite}
+.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
+@keyframes tb{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+
+.input-area{padding:8px 0 14px;flex-shrink:0}
+.input-wrap{display:flex;gap:9px;align-items:flex-end;background:var(--dark2);border:1px solid var(--border);border-radius:12px;padding:8px 8px 8px 14px;transition:border-color .2s}
+.input-wrap:focus-within{border-color:rgba(0,185,235,.4)}
+textarea{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.86rem;line-height:1.5;resize:none;max-height:120px;min-height:22px}
+textarea::placeholder{color:var(--muted)}
+.send-btn{width:32px;height:32px;border-radius:7px;background:var(--wp);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.send-btn:hover{background:#00d4ff;transform:scale(1.05)}.send-btn:disabled{background:var(--dark3);cursor:not-allowed;transform:none}
+.send-btn svg{color:#fff}
+.hint{font-size:.68rem;color:var(--muted);text-align:center;margin-top:5px;display:flex;align-items:center;justify-content:center;gap:9px}
+.hsep{opacity:.3}
+
+/* SCROLL PANEL */
+.scroll-panel{flex:1;overflow-y:auto;padding:16px 0;scrollbar-width:thin;scrollbar-color:var(--dark3) transparent}
+.scroll-panel::-webkit-scrollbar{width:3px}
+.scroll-panel::-webkit-scrollbar-thumb{background:var(--dark3);border-radius:3px}
+
+/* QUIZ */
+.qhome{display:flex;flex-direction:column;gap:18px;animation:fadeUp .5s ease both}
+.qhome-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;text-align:center;background:linear-gradient(135deg,#fff 30%,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.qhome-sub{text-align:center;color:var(--muted);font-size:.84rem;margin-top:-12px}
+.exam-banner{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2);border-radius:10px;padding:10px 14px;font-size:.78rem;color:#fde68a;line-height:1.5;text-align:center}
+.exam-banner strong{color:var(--gold)}
+.qcards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qcard{padding:15px;border-radius:13px;border:1px solid var(--border);background:var(--dark2);cursor:pointer;transition:all .25s;display:flex;flex-direction:column;gap:7px}
+.qcard:hover{transform:translateY(-3px)}.qcard.wc:hover{border-color:rgba(0,185,235,.5);background:rgba(0,185,235,.06)}.qcard.pc:hover{border-color:rgba(223,0,103,.5);background:rgba(223,0,103,.06)}
+.qcard-icon{font-size:1.5rem}.qcard-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.88rem}
+.wc .qcard-title{color:var(--wp)}.pc .qcard-title{color:var(--ps-light)}
+.qcard-desc{font-size:.74rem;color:var(--muted);line-height:1.5}
+.qcard-tags{display:flex;gap:5px;flex-wrap:wrap}
+.qtag{font-size:.62rem;padding:2px 7px;border-radius:20px;font-weight:600}
+.wc .qtag{background:rgba(0,185,235,.15);color:var(--wp)}.pc .qtag{background:rgba(223,0,103,.15);color:var(--ps-light)}.mix .qtag{background:rgba(251,191,36,.12);color:var(--gold)}
+
+.qloading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:60px 20px;animation:fadeUp .4s ease both}
+.qspinner{width:38px;height:38px;border-radius:50%;border:3px solid var(--dark3);border-top-color:var(--gold);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.qloading p{color:var(--muted);font-size:.85rem;text-align:center}
+
+.qplay{animation:fadeUp .4s ease both}
+.qhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;flex-wrap:wrap;gap:7px}
+.qpinfo{display:flex;align-items:center;gap:9px}
+.qcounter{font-family:'Syne',sans-serif;font-weight:700;font-size:.85rem}
+.qscore{font-size:.73rem;padding:3px 9px;border-radius:20px;font-weight:600;background:rgba(251,191,36,.12);color:var(--gold);border:1px solid rgba(251,191,36,.25)}
+.quitbtn{font-size:.71rem;color:var(--muted);cursor:pointer;padding:4px 9px;border-radius:6px;border:1px solid var(--border);background:transparent;transition:all .2s;font-family:'DM Sans',sans-serif}
+.quitbtn:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
+.pbar{height:3px;background:var(--dark3);border-radius:3px;margin-bottom:16px;overflow:hidden}
+.pfill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--wp),#7c3aed);transition:width .5s ease}
+.qqbox{background:var(--dark2);border:1px solid var(--border);border-radius:13px;padding:15px;margin-bottom:12px}
+.qqtag{margin-bottom:7px;display:inline-block}
+.qqtext{font-size:.9rem;font-weight:500;line-height:1.55}
+.qopts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.qopt{padding:10px 13px;border-radius:9px;border:1px solid var(--border);background:var(--dark2);font-size:.83rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:10px;color:var(--text)}
+.qopt:hover:not(.disabled){border-color:rgba(0,185,235,.4);background:rgba(0,185,235,.06)}
+.qopt.disabled{cursor:default}.qopt.correct{border-color:var(--green);background:rgba(34,197,94,.1);color:#4ade80}.qopt.wrong{border-color:var(--red);background:rgba(239,68,68,.1);color:#f87171}.qopt.reveal{border-color:var(--green);background:rgba(34,197,94,.06);color:#86efac}
+.oletter{width:22px;height:22px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.67rem;font-weight:700;font-family:'Syne',sans-serif;background:var(--dark3);border:1px solid var(--border)}
+.qopt.correct .oletter{background:rgba(34,197,94,.2);border-color:var(--green);color:#4ade80}.qopt.wrong .oletter{background:rgba(239,68,68,.2);border-color:var(--red);color:#f87171}.qopt.reveal .oletter{background:rgba(34,197,94,.15);border-color:var(--green);color:#86efac}
+.qexp{padding:11px 13px;border-radius:9px;margin-bottom:11px;border:1px solid rgba(251,191,36,.25);background:rgba(251,191,36,.06);font-size:.8rem;color:#fde68a;line-height:1.55;animation:fadeUp .3s ease both}
+.qexp strong{color:var(--gold)}
+.nxtbtn{width:100%;padding:11px;border-radius:9px;background:linear-gradient(135deg,var(--wp),#0ea5e9);border:none;color:#fff;font-size:.86rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.nxtbtn:hover{opacity:.9;transform:translateY(-1px)}
+.qres{text-align:center;padding:26px 16px;animation:fadeUp .5s ease both}
+.res-em{font-size:3rem;margin-bottom:10px}.res-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.6rem;margin-bottom:7px;background:linear-gradient(135deg,#fff 30%,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.res-score{font-size:.94rem;color:var(--muted);margin-bottom:18px}.res-score span{color:var(--gold);font-weight:700;font-size:1.2rem}
+.res-break{display:flex;justify-content:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.rstat{padding:10px 15px;border-radius:9px;background:var(--dark2);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:3px}
+.snum{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem}.sc{color:#4ade80}.sw{color:#f87171}
+.slbl{font-size:.67rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.res-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.rbtn{padding:9px 17px;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.rbtn.p{background:linear-gradient(135deg,var(--wp),#0ea5e9);border:none;color:#fff}.rbtn.s{background:var(--dark2);border:1px solid var(--border);color:var(--text)}
+.rbtn:hover{opacity:.9;transform:translateY(-1px)}
+
+/* REVISION */
+.rev-home{display:flex;flex-direction:column;gap:18px;animation:fadeUp .5s ease both}
+.rev-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;text-align:center;background:linear-gradient(135deg,#fff 30%,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.rev-sub{text-align:center;color:var(--muted);font-size:.84rem;margin-top:-12px}
+.rev-tracks{display:flex;flex-direction:column;gap:9px}
+.rev-track{display:flex;align-items:center;gap:13px;padding:14px 15px;border-radius:13px;border:1px solid var(--border);background:var(--dark2);cursor:pointer;transition:all .25s}
+.rev-track:hover{transform:translateX(4px)}
+.rev-track.wp-t:hover{border-color:rgba(0,185,235,.5);background:rgba(0,185,235,.05)}
+.rev-track.ps-t:hover{border-color:rgba(167,139,250,.5);background:rgba(167,139,250,.05)}
+.rev-track.mix-t:hover{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.04)}
+.rt-icon{font-size:1.8rem;flex-shrink:0}
+.rt-info{flex:1}
+.rt-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.92rem;margin-bottom:3px}
+.wp-t .rt-title{color:var(--wp)}.ps-t .rt-title{color:#a78bfa}.mix-t .rt-title{color:var(--gold)}
+.rt-desc{font-size:.75rem;color:var(--muted);line-height:1.4}
+.rt-meta{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.rt-tag{font-size:.62rem;padding:2px 7px;border-radius:20px;font-weight:600}
+.wp-t .rt-tag{background:rgba(0,185,235,.15);color:var(--wp)}
+.ps-t .rt-tag{background:rgba(167,139,250,.15);color:#a78bfa}
+.mix-t .rt-tag{background:rgba(251,191,36,.12);color:var(--gold)}
+.rt-arrow{color:var(--muted);font-size:1.1rem;flex-shrink:0}
+
+.tut-wrap{animation:fadeUp .4s ease both}
+.tut-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.tut-back{font-size:.73rem;color:var(--muted);cursor:pointer;padding:5px 11px;border-radius:7px;border:1px solid var(--border);background:transparent;transition:all .2s;font-family:'DM Sans',sans-serif;flex-shrink:0}
+.tut-back:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
+.tut-heading{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem}
+
+.tut-steps-nav{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+.step-item{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:11px;border:1px solid var(--border);background:var(--dark2);cursor:pointer;transition:all .2s}
+.step-item:hover{border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.05)}
+.step-item.done{border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.04)}
+.step-item.active-step{border-color:rgba(167,139,250,.6);background:rgba(167,139,250,.08)}
+.step-num{width:26px;height:26px;border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;font-family:'Syne',sans-serif;background:var(--dark3);border:1px solid var(--border);color:var(--muted)}
+.step-item.done .step-num{background:rgba(34,197,94,.2);border-color:var(--green);color:#4ade80}
+.step-item.active-step .step-num{background:rgba(167,139,250,.2);border-color:#a78bfa;color:#a78bfa}
+.step-info{flex:1}
+.step-title{font-size:.84rem;font-weight:600;color:var(--text);margin-bottom:2px}
+.step-sub{font-size:.72rem;color:var(--muted)}
+.step-arrow{color:var(--muted);font-size:.9rem}
+.step-item.done .step-arrow::before{content:'✓';color:#4ade80}
+.step-item:not(.done) .step-arrow::before{content:'›'}
+
+.step-content{background:var(--dark2);border:1px solid var(--border);border-radius:13px;overflow:hidden;margin-bottom:13px}
+.step-content-header{padding:15px 17px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.sc-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.97rem;color:var(--text);margin-bottom:3px}
+.sc-badge{font-size:.6rem;font-weight:600;padding:2px 8px;border-radius:20px;background:rgba(167,139,250,.15);color:#a78bfa;border:1px solid rgba(167,139,250,.25);white-space:nowrap;flex-shrink:0}
+.sc-exam-badge{font-size:.6rem;font-weight:600;padding:2px 8px;border-radius:20px;background:rgba(251,191,36,.12);color:var(--gold);border:1px solid rgba(251,191,36,.25);white-space:nowrap;flex-shrink:0;margin-left:4px}
+
+.demo-zone{margin:13px 17px;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.demo-bar{display:flex;align-items:center;gap:7px;padding:8px 12px;background:var(--dark3);border-bottom:1px solid var(--border)}
+.demo-dots{display:flex;gap:5px}
+.demo-dot{width:9px;height:9px;border-radius:50%}
+.demo-label{font-size:.7rem;color:var(--muted);font-weight:500;margin-left:4px}
+.demo-body{padding:0;background:#0a0c10;min-height:160px;position:relative;overflow:hidden}
+
+.demo-screen{padding:14px;font-family:'Courier New',monospace;font-size:.73rem;line-height:1.7;color:#94a3b8;min-height:160px}
+.demo-screen .kw{color:#818cf8}.demo-screen .str{color:#34d399}.demo-screen .num{color:var(--gold)}.demo-screen .cmt{color:#475569}.demo-screen .tag{color:#f472b6}.demo-screen .attr{color:#7dd3fc}.demo-screen .hl{background:rgba(129,140,248,.1);display:block;margin:0 -14px;padding:0 14px;border-left:2px solid #818cf8}
+
+.ui-demo{padding:11px;font-size:.75rem}
+.ui-bar{display:flex;align-items:center;gap:8px;padding:6px 9px;background:var(--dark3);border-radius:7px;margin-bottom:9px}
+.ui-bar-icon{font-size:.85rem}.ui-bar-title{font-weight:600;font-size:.76rem}
+.ui-menu{display:flex;flex-direction:column;gap:3px}
+.ui-menu-item{padding:5px 9px;border-radius:6px;display:flex;align-items:center;gap:7px;font-size:.72rem;color:var(--muted);cursor:default}
+.ui-menu-item.ui-active{background:rgba(0,185,235,.1);color:var(--wp);border:1px solid rgba(0,185,235,.2)}
+.ui-menu-item span{font-size:.82rem}
+.ui-content-area{margin-top:9px;padding:9px;background:var(--dark3);border-radius:7px}
+.ui-row{display:flex;gap:8px;margin-bottom:5px;align-items:center}
+.ui-label{font-size:.69rem;color:var(--muted);width:90px;flex-shrink:0}
+.ui-field{flex:1;height:22px;background:var(--dark2);border:1px solid var(--border);border-radius:5px}
+.ui-field.active{border-color:var(--wp);box-shadow:0 0 0 2px rgba(0,185,235,.15)}
+.ui-btn-row{display:flex;gap:6px;margin-top:7px}
+.ui-btn{padding:4px 11px;border-radius:5px;font-size:.69rem;font-weight:600;cursor:default}
+.ui-btn.primary{background:var(--wp);color:#fff}.ui-btn.sec{background:var(--dark2);border:1px solid var(--border);color:var(--muted)}
+.ui-table{width:100%;border-collapse:collapse;font-size:.7rem}
+.ui-table th{text-align:left;padding:4px 7px;color:var(--muted);border-bottom:1px solid var(--border);font-weight:600}
+.ui-table td{padding:4px 7px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text)}
+.ui-badge{display:inline-block;padding:1px 6px;border-radius:4px;font-size:.63rem;font-weight:600}
+.ui-badge.g{background:rgba(34,197,94,.15);color:#4ade80}.ui-badge.y{background:rgba(251,191,36,.15);color:var(--gold)}.ui-badge.r{background:rgba(239,68,68,.15);color:#f87171}
+
+.step-explain{padding:15px 17px}
+.step-explain p{font-size:.84rem;line-height:1.65;color:var(--text);margin-bottom:9px}
+.step-explain p:last-child{margin-bottom:0}
+.step-explain strong{color:#a78bfa;font-weight:600}
+.step-explain code{background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.2);border-radius:4px;padding:1px 5px;font-family:'Courier New',monospace;font-size:.77rem;color:#c4b5fd}
+.step-explain ul{padding-left:16px;margin:6px 0}
+.step-explain li{font-size:.83rem;margin:4px 0;line-height:1.55;color:var(--text)}
+.exam-chip{display:inline-block;font-size:.6rem;font-weight:600;padding:1px 6px;border-radius:4px;background:rgba(251,191,36,.12);color:var(--gold);border:1px solid rgba(251,191,36,.2);margin-left:4px;vertical-align:middle}
+
+.tip-box{margin:0 17px 15px;padding:10px 12px;border-radius:9px;background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.2);display:flex;gap:9px}
+.tip-icon{font-size:.95rem;flex-shrink:0;margin-top:1px}
+.tip-text{font-size:.78rem;color:#fde68a;line-height:1.55}
+.tip-text strong{color:var(--gold)}
+
+.step-nav{display:flex;gap:8px;margin-top:4px}
+.step-nav-btn{flex:1;padding:10px;border-radius:9px;font-size:.83rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;border:none;text-align:center}
+.step-nav-btn.prev{background:var(--dark2);border:1px solid var(--border);color:var(--text)}
+.step-nav-btn.next{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff}
+.step-nav-btn:hover{opacity:.9;transform:translateY(-1px)}
+.step-nav-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+.tut-complete{text-align:center;padding:26px 16px;animation:fadeUp .4s ease both}
+.tc-emoji{font-size:3rem;margin-bottom:10px}
+.tc-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;margin-bottom:7px;background:linear-gradient(135deg,#fff 30%,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.tc-sub{color:var(--muted);font-size:.85rem;margin-bottom:20px;max-width:360px;margin-left:auto;margin-right:auto;line-height:1.55}
+.tc-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+/* VERSION BANNER */
+.ver-banner{width:100%;max-width:900px;padding:6px 20px;font-size:.72rem;text-align:center;border-bottom:1px solid rgba(0,185,235,.15);background:rgba(0,185,235,.04);color:var(--muted);display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.ver-pill{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+.ver-pill.wp{color:var(--wp)}.ver-pill.ps{color:var(--ps-light)}.ver-pill.edu{color:#a78bfa}
+.ollama-bar{width:100%;max-width:900px;padding:6px 20px;font-size:.75rem;font-weight:500;text-align:center;border-bottom:1px solid var(--border);background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.25);transition:all .5s}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="logo-dot"></div>CMS Expert — E5B</div>
+  <div class="hbadges">
+    <span class="badge bwp">WP · Astra · Spectra</span>
+    <span class="badge bps">PrestaShop 9.0</span>
+    <span class="badge bexam">BTS NDRC</span>
+  </div>
+</header>
+
+<div class="ver-banner">
+  <span class="ver-pill wp">🔵 WordPress · Thème Astra · Spectra activé · Yoast installé</span>
+  <span style="opacity:.3">|</span>
+  <span class="ver-pill ps">🔴 PrestaShop 9.0 · Thème Classic</span>
+  <span style="opacity:.3">|</span>
+  <span class="ver-pill edu">🎓 Plateforme Educintel</span>
+</div>
+
+<div id="apiBar" class="ollama-bar">⏳ Chargement…</div>
+
+<div class="tab-nav">
+  <div class="tab-btn active" onclick="switchTab('chat',this)">💬 Chatbot</div>
+  <div class="tab-btn" onclick="switchTab('quiz',this)">🧠 Quiz E5B</div>
+  <div class="tab-btn" onclick="switchTab('rev',this)">📖 Révision guidée</div>
+  <div class="tab-btn" onclick="switchTab('videos',this)">🎬 Vidéos EP Studly</div>
+</div>
+
+<main>
+
+<!-- CHAT -->
+<div class="panel active" id="panel-chat">
+  <div class="topic-bar">
+    <div class="topic-chip active" onclick="setTopic(this,'')">🌐 Tout</div>
+    <div class="topic-chip" onclick="setTopic(this,'WordPress Astra Spectra')">🔵 WP / Astra / Spectra</div>
+    <div class="topic-chip" onclick="setTopic(this,'PrestaShop 9.0')">🔴 PrestaShop 9.0</div>
+    <div class="topic-chip" onclick="setTopic(this,'blocs Gutenberg et Spectra')">🧩 Blocs Spectra</div>
+    <div class="topic-chip" onclick="setTopic(this,'catalogue et produits PrestaShop')">📦 Catalogue PS</div>
+    <div class="topic-chip" onclick="setTopic(this,'SEO Yoast')">📈 SEO / Yoast</div>
+    <div class="topic-chip" onclick="setTopic(this,'commandes et promotions PrestaShop')">🛒 Commandes</div>
+    <div class="topic-chip" onclick="setTopic(this,'modules PrestaShop')">🔌 Modules PS</div>
+    <div class="topic-chip" onclick="setTopic(this,'utilisateurs et rôles')">👤 Utilisateurs</div>
+  </div>
+  <div class="chat-container" id="chat">
+    <div class="welcome" id="welcome">
+      <h1>Préparez votre E5B</h1>
+      <p>Posez vos questions sur WordPress (Astra + Spectra) et PrestaShop 9.0. Je connais exactement les fonctionnalités au programme de l'épreuve.</p>
+      <div class="exam-info">🎓 BTS NDRC · E5B · Plateforme Educintel</div>
+      <div class="sug-grid">
+        <div class="sug" onclick="sendSuggestion(this)"><span class="sug-icon">🧩</span><span class="sug-text">Comment utiliser les blocs Spectra (slider, FAQ, formulaire) ?</span></div>
+        <div class="sug" onclick="sendSuggestion(this)"><span class="sug-icon">🔴</span><span class="sug-text">Comment créer des déclinaisons d'un produit sur PrestaShop 9.0 ?</span></div>
+        <div class="sug" onclick="sendSuggestion(this)"><span class="sug-icon">📈</span><span class="sug-text">Comment activer et utiliser Yoast SEO sur WordPress ?</span></div>
+        <div class="sug" onclick="sendSuggestion(this)"><span class="sug-icon">🛒</span><span class="sug-text">Comment créer une promotion panier sur PrestaShop ?</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="input-area">
+    <div class="input-wrap">
+      <textarea id="chatInput" placeholder="Posez votre question sur WordPress (Astra/Spectra) ou PrestaShop 9.0…" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+    <div class="hint"><span>Entrée pour envoyer</span><span class="hsep">|</span><span>Maj+Entrée pour sauter une ligne</span></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="panel" id="panel-quiz">
+  <div class="scroll-panel" id="quizPanel"></div>
+</div>
+
+<!-- REVISION -->
+<div class="panel" id="panel-rev">
+  <div class="scroll-panel" id="revPanel"></div>
+</div>
+
+<!-- VIDEOS -->
+<div class="panel" id="panel-videos">
+  <div class="scroll-panel">
+    <div style="text-align:center;padding:32px 16px 24px;animation:fadeUp .5s ease both">
+      <div style="font-size:3rem;margin-bottom:12px">🎬</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;margin-bottom:8px;background:linear-gradient(135deg,#fff 30%,#ff4da6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Tutoriels vidéo EP Studly</div>
+      <p style="color:var(--muted);font-size:.87rem;max-width:460px;margin:0 auto 24px;line-height:1.6">EP Studly propose des tutoriels vidéo spécialement conçus pour le BTS NDRC, couvrant toutes les fonctionnalités WordPress et PrestaShop de l'épreuve E5B.</p>
+
+      <!-- Boutons principaux -->
+      <div style="display:flex;flex-direction:column;gap:12px;max-width:480px;margin:0 auto 32px">
+
+        <a href="https://www.youtube.com/@EPStudly" target="_blank" style="text-decoration:none">
+          <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:13px;background:rgba(255,0,0,.1);border:1px solid rgba(255,0,0,.3);cursor:pointer;transition:all .2s" onmouseover="this.style.background='rgba(255,0,0,.18)'" onmouseout="this.style.background='rgba(255,0,0,.1)'">
+            <div style="font-size:2rem;flex-shrink:0">▶️</div>
+            <div style="text-align:left;flex:1">
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;color:#ff4444;margin-bottom:3px">Chaîne YouTube EP Studly</div>
+              <div style="font-size:.78rem;color:var(--muted)">Tous les tutoriels WordPress & PrestaShop E5B</div>
+            </div>
+            <div style="color:var(--muted);font-size:1.1rem">→</div>
+          </div>
+        </a>
+
+        <a href="https://epstudly.com/category/formation-prestashop-bts-ndrc/" target="_blank" style="text-decoration:none">
+          <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:13px;background:rgba(223,0,103,.08);border:1px solid rgba(223,0,103,.3);cursor:pointer;transition:all .2s" onmouseover="this.style.background='rgba(223,0,103,.16)'" onmouseout="this.style.background='rgba(223,0,103,.08)'">
+            <div style="font-size:2rem;flex-shrink:0">🔴</div>
+            <div style="text-align:left;flex:1">
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;color:var(--ps-light);margin-bottom:3px">Tutos PrestaShop E5B</div>
+              <div style="font-size:.78rem;color:var(--muted)">Catalogue, commandes, modules, SEO, utilisateurs…</div>
+            </div>
+            <div style="color:var(--muted);font-size:1.1rem">→</div>
+          </div>
+        </a>
+
+        <a href="https://epstudly.com/category/formation-wordpress-bts-ndrc/" target="_blank" style="text-decoration:none">
+          <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:13px;background:rgba(0,185,235,.06);border:1px solid rgba(0,185,235,.3);cursor:pointer;transition:all .2s" onmouseover="this.style.background='rgba(0,185,235,.14)'" onmouseout="this.style.background='rgba(0,185,235,.06)'">
+            <div style="font-size:2rem;flex-shrink:0">🔵</div>
+            <div style="text-align:left;flex:1">
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;color:var(--wp);margin-bottom:3px">Tutos WordPress E5B</div>
+              <div style="font-size:.78rem;color:var(--muted)">Astra, Spectra, Yoast, menus, contenu, SEO…</div>
+            </div>
+            <div style="color:var(--muted);font-size:1.1rem">→</div>
+          </div>
+        </a>
+
+      </div>
+
+      <!-- Thèmes couverts -->
+      <div style="background:var(--dark2);border:1px solid var(--border);border-radius:13px;padding:20px;max-width:480px;margin:0 auto;text-align:left">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;margin-bottom:14px;color:var(--text)">📋 Thèmes couverts sur EP Studly</div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div>
+            <div style="font-size:.72rem;font-weight:600;color:var(--wp);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">🔵 WordPress</div>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <div style="font-size:.77rem;color:var(--muted);display:flex;gap:6px"><span style="color:var(--green)">•</span>Thème Astra & personnalisation</div>
+              <div style="font-size:.77rem;color:var(--muted);display:flex;gap:6px"><span style="color:var(--green)">•</span>Blocs Spectra (Slider, FAQ…)</div>
+              <div style="font-size:.77rem;color:var(--muted);display:flex;gap:6px"><span style="color:var(--green)">•</span>Pop Up Builder Spectra</div>
+              <div style="font-size:.77rem;color:var(--muted);display:flex;gap:6px"><span style="color:var(--green)">•</span>Articles, pages, menus</div>
+              <div style="font-size:.77rem;color:var(--muted);display:flex;gap:6px"><span style="color:var(--green)">•</span>Yoast SEO</div>
+              <div style="font-size:.77rem;color:var(--muted);display:flex;gap=6px"><span style="color:var(--green)">•</span>Utilisateurs & rôles</div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:.72rem;font-weight:600;color:var(--ps-light);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">🔴 PrestaShop 9.0</div>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <div style="font-size:.77rem;color:var(--muted);display:flex;gap:6px"><span style="color:var(--green)">•</span>Produits & déclinaisons</div>
+              <div style="font-size:.77rem;color:var(--muted);display:flex;gap:6px"><span style="color:var(--green)">•</span>Catégories & attributs</div>
+              <div style="font-size:.77rem;color:var(--muted);display:flex;gap:6px"><span style="color:var(--green)">•</span>Commandes & avoirs</div>
+              <div style="font-size:.77rem;color:var(--muted);display:flex;gap:6px"><span style="color:var(--green)">•</span>Promotions & bons</div>
+              <div style="font-size:.77rem;color:var(--muted);display:flex;gap:6px"><span style="color:var(--green)">•</span>Modules (Carrousel…)</div>
+              <div style="font-size:.77rem;color:var(--muted);display:flex;gap:6px"><span style="color:var(--green)">•</span>Collaborateurs & profils</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;font-size:.75rem;color:var(--muted);max-width:420px;margin-left:auto;margin-right:auto;line-height:1.55">
+        💡 Les vidéos s'ouvrent dans un nouvel onglet de votre navigateur. Revenez ensuite sur le chatbot pour poser vos questions !
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+/* ══ TABS ══ */
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if(name==='quiz'&&qState.screen==='home')renderQuizHome();
+  if(name==='rev'&&rState.screen==='home')renderRevHome();
+}
+
+/* ══ API CONFIG — Google Gemini (gratuit) ══ */
+let API_KEY='';
+
+function saveApiKey(){
+  const val=document.getElementById('apiKeyInput').value.trim();
+  if(val.length<10){alert('Clé invalide — vérifiez la clé copiée depuis Google AI Studio');return;}
+  API_KEY=val;
+  localStorage.setItem('cms_gemini_key',val);
+  const bar=document.getElementById('apiBar');
+  bar.innerHTML='<span style="color:#4ade80">✅ Clé API enregistrée — Chatbot prêt !</span>';
+  bar.style.background='rgba(34,197,94,.08)';
+  bar.style.borderColor='rgba(34,197,94,.25)';
+}
+
+function loadApiKey(){
+  const saved=localStorage.getItem('cms_gemini_key');
+  const hardcoded='AIzaSyBFNivjheIDmJ2Kv5FmJ9zMSZyqVqxOGc0';
+  API_KEY=saved||hardcoded;
+  const bar=document.getElementById('apiBar');
+  bar.innerHTML='<span style="color:#4ade80">✅ Chatbot prêt — Propulsé par Google Gemini</span>';
+  bar.style.background='rgba(34,197,94,.08)';
+  bar.style.borderColor='rgba(34,197,94,.25)';
+}
+
+async function callClaude(messages, system='', maxTokens=900){
+  if(!API_KEY) throw new Error('NO_KEY');
+
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+
+  // Construire le contenu : system + messages
+  const contents=[];
+  messages.forEach(m=>{
+    contents.push({
+      role: m.role==='assistant'?'model':'user',
+      parts:[{text: m.content}]
+    });
+  });
+
+  const body={
+    contents,
+    generationConfig:{maxOutputTokens:maxTokens, temperature:0.7}
+  };
+
+  // Ajouter le system prompt comme premier message user si présent
+  if(system){
+    body.system_instruction={parts:[{text:system}]};
+  }
+
+  const res=await fetch(url,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body)
+  });
+
+  if(!res.ok){
+    const err=await res.json().catch(()=>({}));
+    throw new Error('API_ERROR: '+(err?.error?.message||res.status));
+  }
+
+  const d=await res.json();
+  return d.candidates?.[0]?.content?.parts?.[0]?.text||'Pas de réponse reçue.';
+}
+
+/* ══ CHAT ══ */
+let chatHist=[],curTopic='',chatLoading=false;
+function setTopic(el,t){document.querySelectorAll('.topic-chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');curTopic=t}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px'}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}}
+function sendSuggestion(el){document.getElementById('chatInput').value=el.querySelector('.sug-text').textContent;sendMessage()}
+
+function addMsg(role,html){
+  const w=document.getElementById('welcome');if(w)w.remove();
+  const chat=document.getElementById('chat');
+  const m=document.createElement('div');m.className='message '+role;
+  const av=document.createElement('div');av.className='avatar '+(role==='user'?'av-user':'av-bot');av.textContent=role==='user'?'Vous':'🎓';
+  const b=document.createElement('div');b.className='bubble '+(role==='user'?'bu':'bb');
+  if(role!=='user')b.innerHTML=html;else b.textContent=html;
+  m.appendChild(av);m.appendChild(b);chat.appendChild(m);chat.scrollTop=chat.scrollHeight;
+}
+function showTyping(){
+  const w=document.getElementById('welcome');if(w)w.remove();
+  const chat=document.getElementById('chat');
+  const m=document.createElement('div');m.className='message bot';m.id='typing-msg';
+  const av=document.createElement('div');av.className='avatar av-bot';av.textContent='🎓';
+  const b=document.createElement('div');b.className='bubble bb typing';
+  b.innerHTML='<div class="td"></div><div class="td"></div><div class="td"></div>';
+  m.appendChild(av);m.appendChild(b);chat.appendChild(m);chat.scrollTop=chat.scrollHeight;
+}
+function rmTyping(){const t=document.getElementById('typing-msg');if(t)t.remove()}
+function detCMS(t){const l=t.toLowerCase();const w=l.includes('wordpress')||l.includes('astra')||l.includes('spectra')||l.includes('gutenberg')||l.includes('yoast');const p=l.includes('prestashop')||l.includes('presta');if(w&&p)return'both';if(w)return'wp';if(p)return'ps';return null}
+function fmtResp(t){
+  let h=t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\n\n/g,'</p><p>').replace(/\n[-•] /g,'</p><ul><li>').replace(/<\/li>\n[-•] /g,'</li><li>');
+  h='<p>'+h+'</p>';h=h.replace(/<p><\/p>/g,'');return h;
+}
+
+const SYSTEM_CHAT=`Tu es un expert pédagogue spécialisé dans la préparation de l'épreuve E5B du BTS NDRC (Relation client à distance et digitalisation).
+
+ENVIRONNEMENT DES ÉTUDIANTS :
+- WordPress avec thème Astra, extension Spectra (activée), Yoast SEO (installé mais non activé par défaut)
+- PrestaShop version 9.0, thème Classic
+- Plateforme fournie par Educintel
+
+FONCTIONNALITÉS WORDPRESS AU PROGRAMME (ce que l'étudiant doit maîtriser) :
+Apparence : identité du site (slogan, icône, logo), en-tête (texte/photo/vidéo), menu principal, réseaux sociaux, widgets pied de page et colonne latérale, structure avec colonne latérale
+Contenu : articles/pages/catégories (créer/modifier/publier/supprimer), blocs natifs (titre, paragraphe, bouton, bannière, image, galerie, tableau, flux RSS, calendrier, audio, fichier), blocs Spectra (slider, formulaire, FAQ, témoignages, équipe, Google Map, Countdown) SANS fonctionnalités avancées, médias (photo/vidéo/audio), galerie, liens internes/externes, pop-up Spectra Pop Up Builder, épingler un article, modérer/répondre commentaires, page de politique de confidentialité
+Images/vidéo : bibliothèque média, ajuster/positionner un média, textes alternatifs/titre/légende/description
+Menu : créer/modifier menus et sous-menus, menu hors champ, ajouter éléments (catégorie/page/lien personnalisé)
+Navigation : onglets backoffice/frontoffice, page d'accueil (statique ou derniers articles), réglages lecture/commentaires, fil d'Ariane
+SEO : structurer texte (titres/sous-titres), mots-clés, liens internes/externes, étiquettes/balises/descriptions, activer et utiliser Yoast SEO (requête cible, méta description)
+Utilisateurs : créer/modifier/supprimer un compte, attribuer un rôle, changer l'auteur d'un article/page
+
+FONCTIONNALITÉS PRESTASHOP 9.0 AU PROGRAMME :
+Apparence : position blocs page d'accueil, produits populaires, durée nouveaux produits, liste de liens pied de page
+Contenu : créer/gérer produit, personnalisation produit par client, catégorie/sous-catégorie, rattacher produit à catégorie, déclinaisons, impacts prix TTC/HT, attributs/caractéristiques, pack de produits, associer deux produits, mettre en ligne, créer marque, clients et groupes de clients, transporteurs, stocks, messages/réclamations/commandes, messages prédéfinis SAV, liens
+Commandes et promotions : créer/gérer commande, retours et avoirs (remboursement total/partiel), conditions de retour, promotions catalogue/panier/prix spécifique
+Images : légende/description, image de couverture
+Modules : produits phares, Carrousel, Menu Principal, Bloc Texte, Réassurance, Bouton réseaux sociaux, Commentaires Produits, Chèque (activer/désactiver/configurer chacun)
+Navigation : onglets backoffice/frontoffice, créer des alias
+SEO : mot-clé, méta-description, balise titre
+Utilisateurs : créer collaborateur, attribuer permissions, affecter profil à employé, modifier profil
+
+INSTRUCTIONS :
+- Réponds en français, de manière claire, structurée et pratique (max 300 mots)
+- Toujours préciser WordPress ou PrestaShop 9.0
+- Pour Spectra, rappeler que seules les fonctionnalités de base sont au programme (pas les options avancées)
+- Si hors sujet E5B, redirige poliment vers le programme
+- Gras pour les points importants, puces pour les listes
+- Indique le chemin de navigation exact dans le back-office quand c'est pertinent`;
+
+async function sendMessage(){
+  const inp=document.getElementById('chatInput');const txt=inp.value.trim();if(!txt||chatLoading)return;
+  chatLoading=true;document.getElementById('sendBtn').disabled=true;inp.value='';inp.style.height='auto';
+  addMsg('user',txt);showTyping();
+  const msgs=[...chatHist,{role:'user',content:curTopic?`[Sujet: ${curTopic}] ${txt}`:txt}];
+  try{
+    const reply=await callClaude(msgs,SYSTEM_CHAT,900);
+    rmTyping();
+    chatHist.push({role:'user',content:txt});
+    chatHist.push({role:'assistant',content:reply});
+    const cms=detCMS(reply+txt);
+    let tag='';
+    if(cms==='wp')tag='<span class="ctag twp">WordPress · Astra/Spectra</span><br>';
+    if(cms==='ps')tag='<span class="ctag tps">PrestaShop 9.0</span><br>';
+    if(cms==='both')tag='<span class="ctag twp">WordPress</span> <span class="ctag tps">PrestaShop 9.0</span><br>';
+    addMsg('bot',tag+fmtResp(reply));
+  }catch(e){
+    rmTyping();
+    if(e.message==='NO_KEY'){
+      addMsg('bot','<p>🔑 <strong>Clé API manquante.</strong> Collez votre clé Google AI Studio dans la barre en haut puis cliquez sur <strong>Valider</strong>.<br><br>Clé gratuite sur <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:#7dd3fc">aistudio.google.com</a></p>');
+    }else{
+      addMsg('bot','<p>❌ <strong>Erreur :</strong> <code>'+e.message+'</code><br><br>Vérifiez que votre clé API est correcte et que vous avez accès à internet.</p>');
+    }
+  }
+  chatLoading=false;document.getElementById('sendBtn').disabled=false;inp.focus();
+}
+
+/* ══ QUIZ ══ */
+const qState={screen:'home',qid:null,questions:[],cur:0,score:0,ans:false};
+
+const qCfgs=[
+  {id:'wp-apparence',cc:'wc',icon:'🎨',title:'WordPress — Apparence & Navigation',desc:'Astra, menus, widgets, en-tête, fil d\'Ariane, page d\'accueil.',tags:['WordPress','Astra','E5B'],
+   prompt:'Génère 8 questions QCM sur WordPress avec thème Astra pour BTS NDRC E5B, portant sur : personnaliser l\'identité du site (slogan, icône, logo) avec Astra, modifier l\'en-tête (texte/photo/vidéo), gérer les menus et sous-menus, activer les réseaux sociaux, gérer les widgets en pied de page et colonne latérale, paramétrer la page d\'accueil (statique ou derniers articles), insérer un fil d\'Ariane, les onglets backoffice/frontoffice. Questions pratiques orientées épreuve.'},
+  {id:'wp-spectra',cc:'wc',icon:'🧩',title:'WordPress — Blocs Spectra',desc:'Slider, FAQ, formulaire, témoignages, équipe, countdown, pop-up.',tags:['WordPress','Spectra','E5B'],
+   prompt:'Génère 8 questions QCM sur l\'extension Spectra pour WordPress pour BTS NDRC E5B. Porte sur : utiliser le bloc Slider Spectra, le bloc FAQ, le bloc Formulaire (Form), les blocs Témoignages (Testimonials) et Équipe (Team), Google Map, Countdown, créer un pop-up avec Spectra Pop Up Builder. Rappeler que les fonctionnalités avancées ne sont pas au programme. Questions pratiques orientées épreuve.'},
+  {id:'wp-contenu',cc:'wc',icon:'📝',title:'WordPress — Contenu & SEO Yoast',desc:'Articles, pages, blocs natifs, Yoast SEO, étiquettes, catégories.',tags:['WordPress','Yoast','E5B'],
+   prompt:'Génère 8 questions QCM sur WordPress pour BTS NDRC E5B, portant sur : créer/modifier/publier/supprimer articles et pages, utiliser les blocs natifs Gutenberg (titre, paragraphe, bouton, bannière, image, galerie, tableau, flux RSS, calendrier, audio, fichier), épingler un article, modérer des commentaires, générer une page de politique de confidentialité, activer et utiliser Yoast SEO (requête cible, méta description), structurer le texte pour le SEO, créer des liens internes/externes, gérer les étiquettes et catégories, attribuer un rôle à un utilisateur.'},
+  {id:'ps-catalogue',cc:'pc',icon:'📦',title:'PrestaShop 9.0 — Catalogue',desc:'Produits, déclinaisons, attributs, catégories, marques, packs.',tags:['PrestaShop 9.0','Catalogue','E5B'],
+   prompt:'Génère 8 questions QCM sur PrestaShop 9.0 pour BTS NDRC E5B, portant sur : créer et gérer un produit, gérer la personnalisation du produit par le client, créer une catégorie et sous-catégorie, rattacher un produit à une catégorie, créer des déclinaisons d\'un produit, gérer les impacts prix TTC/HT, créer et modifier un attribut/une caractéristique, créer un pack de produits, associer deux produits, mettre un produit en ligne, créer une marque, gérer les stocks. Questions pratiques sur PrestaShop 9.0 orientées épreuve E5B.'},
+  {id:'ps-commandes',cc:'pc',icon:'🛒',title:'PrestaShop 9.0 — Commandes & Promotions',desc:'Commandes, retours, avoirs, promotions catalogue/panier/prix.',tags:['PrestaShop 9.0','Commandes','E5B'],
+   prompt:'Génère 8 questions QCM sur PrestaShop 9.0 pour BTS NDRC E5B, portant sur : créer et gérer une commande, gérer les retours et les avoirs (remboursement total et partiel), paramétrer les conditions de retour produits, créer des promotions catalogue, promotions panier et prix spécifique, traiter les messages clients et réclamations, rédiger des messages prédéfinis dans le SAV, gérer les transporteurs, créer et gérer des clients et groupes de clients. Questions pratiques orientées épreuve.'},
+  {id:'ps-modules',cc:'pc',icon:'🔌',title:'PrestaShop 9.0 — Modules & Apparence',desc:'Carrousel, produits phares, réassurance, réseaux sociaux, SEO.',tags:['PrestaShop 9.0','Modules','E5B'],
+   prompt:'Génère 8 questions QCM sur PrestaShop 9.0 pour BTS NDRC E5B, portant sur : activer/désactiver/configurer le module Carrousel, le module Produits phares, le module Menu Principal, le module Bloc Texte, le module Réassurance, le module Bouton de partage des réseaux sociaux, le module Commentaires Produits, le module Chèque. Aussi : modifier la position des blocs sur la page d\'accueil, configurer la durée d\'affichage des nouveaux produits, gérer la liste de liens du pied de page, créer des alias SEO, renseigner mot-clé/méta-description/balise titre, créer un nouveau collaborateur et attribuer des permissions.'},
+];
+
+const SYSTEM_QUIZ=`Tu génères des QCM pour la préparation de l'épreuve E5B du BTS NDRC.
+Environnement : WordPress avec thème Astra + extension Spectra activée + Yoast SEO installé / PrestaShop 9.0 thème Classic / Plateforme Educintel.
+Réponds UNIQUEMENT en JSON valide, sans markdown, sans texte avant ou après.
+Format exact : {"questions":[{"question":"...","options":["A. ...","B. ...","C. ...","D. ..."],"correct":0,"explanation":"...","cms":"wp|ps|both"}]}
+correct = index 0-3. explanation = 1-2 phrases pédagogiques précises. cms = wp, ps ou both.
+Les questions doivent porter sur des manipulations concrètes dans l'interface, pas sur de la théorie générale.`;
+
+function renderQuizHome(){
+  qState.screen='home';
+  document.getElementById('quizPanel').innerHTML=`
+    <div class="qhome">
+      <div>
+        <div class="qhome-title">🧠 Quiz E5B</div>
+        <div class="qhome-sub">8 questions générées par IA · Fonctionnalités exactes du programme</div>
+      </div>
+      <div class="exam-banner">
+        🎓 <strong>BTS NDRC · Épreuve E5B</strong> — Les questions portent uniquement sur les fonctionnalités au programme.<br>
+        WordPress · Astra · Spectra · Yoast &nbsp;|&nbsp; PrestaShop 9.0 · Thème Classic · Educintel
+      </div>
+      <div class="qcards">
+        ${qCfgs.map(c=>`
+          <div class="qcard ${c.cc}" onclick="startQuiz('${c.id}')">
+            <div class="qcard-icon">${c.icon}</div>
+            <div class="qcard-title">${c.title}</div>
+            <div class="qcard-desc">${c.desc}</div>
+            <div class="qcard-tags">${c.tags.map(t=>`<span class="qtag">${t}</span>`).join('')}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+async function startQuiz(id){
+  qState.qid=id;qState.questions=[];qState.cur=0;qState.score=0;qState.ans=false;
+  const c=qCfgs.find(x=>x.id===id);
+  document.getElementById('quizPanel').innerHTML=`<div class="qloading"><div class="qspinner"></div><p>Génération du quiz «&nbsp;${c.title}&nbsp;» en cours…<br><span style="font-size:.75rem;opacity:.6">Questions basées sur le programme E5B officiel</span></p></div>`;
+  try{
+    const raw=await callClaude([{role:'user',content:c.prompt}],SYSTEM_QUIZ,1200);
+    const clean=raw.replace(/```json|```/g,'').trim();
+    const parsed=JSON.parse(clean);
+    qState.questions=parsed.questions;qState.screen='playing';renderQuestion();
+  }catch(e){
+    document.getElementById('quizPanel').innerHTML=`<div class="qloading"><p style="color:#f87171">❌ ${e.message==='NO_KEY'?'Clé API manquante — collez votre clé en haut du chatbot.':'Erreur de connexion. Vérifiez votre clé API et réessayez.'}</p><button class="nxtbtn" style="max-width:220px;margin-top:12px" onclick="renderQuizHome()">← Retour</button></div>`;
+  }
+}
+
+function renderQuestion(){
+  const q=qState.questions[qState.cur];if(!q){renderQResults();return;}
+  qState.ans=false;
+  const tot=qState.questions.length,pct=((qState.cur)/tot*100).toFixed(1),L=['A','B','C','D'],last=qState.cur+1>=tot;
+  const cb=q.cms==='wp'?'<span class="ctag twp qqtag">WordPress · Astra/Spectra</span>':q.cms==='ps'?'<span class="ctag tps qqtag">PrestaShop 9.0</span>':'<span class="ctag tboth qqtag">Les deux CMS</span>';
+  document.getElementById('quizPanel').innerHTML=`
+    <div class="qplay">
+      <div class="qhead">
+        <div class="qpinfo"><span class="qcounter">Q ${qState.cur+1}/${tot}</span><span class="qscore">⭐ ${qState.score} pts</span></div>
+        <button class="quitbtn" onclick="renderQuizHome()">✕ Quitter</button>
+      </div>
+      <div class="pbar"><div class="pfill" id="pf" style="width:${pct}%"></div></div>
+      <div class="qqbox">${cb}<div class="qqtext">${q.question}</div></div>
+      <div class="qopts" id="qopts">${q.options.map((o,i)=>`<div class="qopt" id="o${i}" onclick="pickAns(${i})"><span class="oletter">${L[i]}</span><span>${o.replace(/^[A-D]\.\s*/,'')}</span></div>`).join('')}</div>
+      <div id="qexp"></div>
+      <button class="nxtbtn" id="nxt" onclick="nextQ()" style="display:none">${last?'Voir mes résultats 🏆':'Question suivante →'}</button>
+    </div>`;
+}
+
+function pickAns(idx){
+  if(qState.ans)return;qState.ans=true;
+  const q=qState.questions[qState.cur],c=q.correct,ok=idx===c,L=['A','B','C','D'];
+  if(ok)qState.score++;
+  for(let i=0;i<q.options.length;i++){
+    const el=document.getElementById('o'+i);el.classList.add('disabled');
+    if(i===idx&&ok)el.classList.add('correct');
+    else if(i===idx)el.classList.add('wrong');
+    else if(i===c)el.classList.add('reveal');
+  }
+  document.getElementById('qexp').innerHTML=`<div class="qexp"><strong>${ok?'✅ Bonne réponse !':'❌ Mauvaise réponse — La bonne réponse était '+L[c]+'.'}</strong><br>${q.explanation}</div>`;
+  document.getElementById('nxt').style.display='block';
+  const f=document.getElementById('pf');if(f)f.style.width=((qState.cur+1)/qState.questions.length*100).toFixed(1)+'%';
+}
+function nextQ(){qState.cur++;if(qState.cur>=qState.questions.length)renderQResults();else renderQuestion();}
+function renderQResults(){
+  qState.screen='results';
+  const tot=qState.questions.length,s=qState.score,p=Math.round(s/tot*100),w=tot-s;
+  let em,ti,ms;
+  if(p>=90){em='🏆';ti='Excellent !';ms='Vous êtes prêt(e) pour l\'épreuve E5B !';}
+  else if(p>=70){em='🎉';ti='Très bien !';ms='Encore un peu de révision et vous serez au top !';}
+  else if(p>=50){em='📚';ti='Pas mal !';ms='Révisez les points ratés puis retentez le quiz.';}
+  else{em='💪';ti='À retravailler';ms='Utilisez la révision guidée pour consolider vos bases.';}
+  document.getElementById('quizPanel').innerHTML=`
+    <div class="qres">
+      <div class="res-em">${em}</div>
+      <div class="res-title">${ti}</div>
+      <div class="res-score">Score : <span>${s}/${tot}</span> (${p}%)</div>
+      <div class="res-break">
+        <div class="rstat"><span class="snum sc">${s}</span><span class="slbl">Correctes</span></div>
+        <div class="rstat"><span class="snum sw">${w}</span><span class="slbl">Incorrectes</span></div>
+        <div class="rstat"><span class="snum" style="color:var(--gold)">${p}%</span><span class="slbl">Réussite</span></div>
+      </div>
+      <p style="color:var(--muted);font-size:.83rem;margin-bottom:17px">${ms}</p>
+      <div class="res-acts">
+        <button class="rbtn p" onclick="replayQ()">🔄 Rejouer</button>
+        <button class="rbtn s" onclick="renderQuizHome()">← Autres quiz</button>
+        <button class="rbtn s" onclick="goChat()">💬 Poser une question</button>
+      </div>
+    </div>`;
+}
+function replayQ(){qState.cur=0;qState.score=0;qState.ans=false;qState.questions=qState.questions.sort(()=>Math.random()-.5);qState.screen='playing';renderQuestion();}
+
+/* ══ REVISION ══ */
+const rState={screen:'home',trackId:null,stepIdx:0,done:[]};
+
+const revTracks=[
+  {
+    id:'wp-astra-spectra',cls:'wp-t',icon:'🔵',
+    title:'WordPress — Astra, Spectra & Contenu',
+    desc:'Personnaliser le thème Astra, maîtriser les blocs Spectra et gérer le contenu.',
+    tags:['WordPress','Astra','Spectra','E5B'],
+    steps:[
+      {
+        title:'Personnaliser le thème Astra',sub:'Identité du site, en-tête, couleurs',
+        badge:'Apparence',examBadge:true,
+        demo:'ui-astra-customize',
+        explain:`<p>Le thème <strong>Astra</strong> se personnalise via <strong>Apparence → Personnaliser</strong>. Les réglages essentiels pour l'épreuve :</p>
+<ul>
+<li><strong>Identité du site</strong> : modifier le titre, le slogan, uploader un logo et une icône de site (favicon)</li>
+<li><strong>En-tête</strong> : ajouter un texte, une image ou une vidéo dans l'en-tête via les options Astra Header Builder</li>
+<li><strong>Couleurs & typographie</strong> : adapter l'apparence générale du site</li>
+<li><strong>Colonne latérale (Sidebar)</strong> : activer une sidebar sur les pages/articles via les réglages de mise en page</li>
+</ul>
+<p>Pour les <strong>réseaux sociaux</strong> : allez dans Apparence → Personnaliser → Réseaux sociaux (ou via les widgets d'Astra).</p>`,
+        tip:'<strong>Astuce E5B :</strong> Le chemin exact est <code>Apparence → Personnaliser → En-tête → Constructeur d\'en-tête</code>. Entraînez-vous à naviguer rapidement dans le personnaliseur Astra — c\'est chronométré à l\'examen !'
+      },
+      {
+        title:'Utiliser les blocs Spectra',sub:'Slider, FAQ, Formulaire, Témoignages, Countdown, Pop-up',
+        badge:'Spectra',examBadge:true,
+        demo:'ui-spectra-blocks',
+        explain:`<p><strong>Spectra</strong> est activé sur votre plateforme Educintel. Ses blocs s'insèrent comme des blocs Gutenberg classiques (cliquez sur <strong>+</strong> dans l'éditeur et cherchez "Spectra" ou le nom du bloc).</p>
+<p>Blocs Spectra au programme E5B :</p>
+<ul>
+<li><strong>Slider</strong> : diaporama d'images ou de contenu</li>
+<li><strong>Form (Formulaire)</strong> : formulaire de contact personnalisable</li>
+<li><strong>FAQ</strong> : liste de questions/réponses en accordéon</li>
+<li><strong>Testimonials (Témoignages)</strong> : afficher des avis clients</li>
+<li><strong>Team (Équipe)</strong> : présenter des membres d'équipe</li>
+<li><strong>Google Map</strong> : intégrer une carte Google Maps</li>
+<li><strong>Countdown</strong> : compte à rebours</li>
+<li><strong>Pop Up Builder</strong> : créer une fenêtre surgissante</li>
+</ul>
+<p>⚠️ <strong>Important :</strong> Seules les fonctionnalités de base sont au programme — pas les options avancées de chaque bloc.</p>`,
+        tip:'<strong>Pop-up E5B :</strong> Le Spectra Pop Up Builder se trouve dans le menu <code>Spectra</code> en haut du tableau de bord WordPress. Vous pouvez définir son déclencheur (au chargement, au scroll, au clic).'
+      },
+      {
+        title:'Gérer articles, pages et catégories',sub:'Création, publication, épinglage, commentaires',
+        badge:'Contenu',examBadge:true,
+        demo:'ui-wp-content',
+        explain:`<p>Fonctionnalités de contenu essentielles pour l'épreuve :</p>
+<ul>
+<li><strong>Créer un article</strong> : Articles → Ajouter → saisir titre, contenu, catégorie, étiquettes, image à la une → Publier</li>
+<li><strong>Épingler un article</strong> : dans les réglages de l'article, cochez "Épingler en haut du blog"</li>
+<li><strong>Modérer les commentaires</strong> : Commentaires → Approuver / Refuser / Répondre</li>
+<li><strong>Créer une catégorie</strong> : Articles → Catégories ou directement lors de la rédaction</li>
+<li><strong>Page de confidentialité</strong> : Réglages → Confidentialité → Générer une page</li>
+<li><strong>Changer l'auteur</strong> : dans l'éditeur Gutenberg, panneau de droite → Auteur</li>
+</ul>
+<p>Les <strong>blocs natifs Gutenberg</strong> à maîtriser : titre (H1→H6), paragraphe, bouton, bannière (cover), image, galerie, tableau, flux RSS, calendrier, audio, fichier.</p>`,
+        tip:'<strong>Fil d\'Ariane :</strong> Activez le fil d\'Ariane Astra dans <code>Apparence → Personnaliser → Fil d\'Ariane</code>. Il peut s\'afficher sur les pages, articles et catégories.'
+      },
+      {
+        title:'Menus, navigation et réglages',sub:'Créer des menus, sous-menus, page d\'accueil',
+        badge:'Navigation',examBadge:true,
+        demo:'ui-wp-menus',
+        explain:`<p>Gestion des menus : <strong>Apparence → Menus</strong></p>
+<ul>
+<li><strong>Créer un menu</strong> : donnez-lui un nom, ajoutez des éléments (pages, catégories, liens personnalisés)</li>
+<li><strong>Sous-menu</strong> : glissez un élément légèrement vers la droite sous un élément parent</li>
+<li><strong>Menu hors champ</strong> : créez un menu sans l'assigner à un emplacement — il peut être utilisé dans un widget ou un bloc</li>
+<li><strong>Emplacement</strong> : assignez votre menu au "Menu principal" dans Astra</li>
+</ul>
+<p>Paramétrer la page d'accueil : <strong>Réglages → Lecture</strong></p>
+<ul>
+<li>"Vos derniers articles" = blog classique</li>
+<li>"Une page statique" = choisissez votre page d'accueil et votre page de blog</li>
+</ul>`,
+        tip:'<strong>Réglages commentaires :</strong> Allez dans <code>Réglages → Discussion</code> pour activer/désactiver les commentaires, paramétrer la modération et les notifications par email.'
+      },
+      {
+        title:'SEO avec Yoast — Activation et utilisation',sub:'Requête cible, méta description, balises',
+        badge:'SEO · Yoast',examBadge:true,
+        demo:'ui-yoast-activate',
+        explain:`<p>Sur votre plateforme, <strong>Yoast SEO est installé mais non activé</strong> par défaut. Pour l'activer :</p>
+<ul>
+<li>Allez dans <strong>Extensions → Extensions installées</strong></li>
+<li>Trouvez "Yoast SEO" et cliquez sur <strong>Activer</strong></li>
+</ul>
+<p>Une fois activé, chaque article/page affiche un bloc Yoast en bas de l'éditeur :</p>
+<ul>
+<li><strong>Requête cible (mot-clé de focus)</strong> : saisissez le mot-clé principal de la page</li>
+<li><strong>Méta description</strong> : rédigez une description de 150-160 caractères</li>
+<li><strong>Méta titre</strong> : titre affiché dans Google (55-60 caractères)</li>
+<li>Yoast analyse votre contenu et donne des feux verts/oranges/rouges</li>
+</ul>
+<p>Pour le SEO général : structurez votre texte avec des titres H2/H3, utilisez votre mot-clé dans le H1 et dans les premières lignes.</p>`,
+        tip:'<strong>Étiquettes vs Catégories :</strong> Les catégories organisent vos articles (hiérarchiques), les étiquettes sont des mots-clés libres. Renseignez les deux pour un meilleur référencement.'
+      },
+      {
+        title:'Gestion des utilisateurs et rôles',sub:'Créer un compte, attribuer un rôle, changer l\'auteur',
+        badge:'Utilisateurs',examBadge:true,
+        demo:'ui-wp-users',
+        explain:`<p>Gestion des utilisateurs : <strong>Utilisateurs → Ajouter</strong></p>
+<p>Les <strong>rôles WordPress</strong> à connaître pour l'épreuve :</p>
+<ul>
+<li><strong>Administrateur</strong> : accès complet à tout le site</li>
+<li><strong>Éditeur</strong> : gère et publie tous les contenus (les siens et ceux des autres)</li>
+<li><strong>Auteur</strong> : crée et publie uniquement ses propres articles</li>
+<li><strong>Contributeur</strong> : rédige des articles mais ne peut pas les publier</li>
+<li><strong>Abonné</strong> : peut uniquement lire et gérer son profil</li>
+</ul>
+<p>Pour <strong>changer l'auteur</strong> d'un article : ouvrez l'article → panneau de droite → section "Auteur" → sélectionnez le nouveau responsable.</p>`,
+        tip:'<strong>E5B :</strong> Entraînez-vous à créer un utilisateur, lui attribuer le rôle "Auteur", puis à changer l\'auteur d\'un article existant. Ces manipulations reviennent souvent à l\'épreuve.'
+      }
+    ]
+  },
+  {
+    id:'ps-catalogue-commandes',cls:'ps-t',icon:'🔴',
+    title:'PrestaShop 9.0 — Catalogue & Commandes',
+    desc:'Produits, déclinaisons, promotions, commandes et SAV.',
+    tags:['PrestaShop 9.0','Catalogue','E5B'],
+    steps:[
+      {
+        title:'Créer et configurer un produit',sub:'Fiche produit, prix TTC/HT, stock, mise en ligne',
+        badge:'Catalogue',examBadge:true,
+        demo:'ui-ps9-product',
+        explain:`<p>Dans PrestaShop 9.0 : <strong>Catalogue → Produits → Nouveau produit</strong></p>
+<p>La fiche produit comprend plusieurs onglets :</p>
+<ul>
+<li><strong>Informations de base</strong> : nom, description courte et longue, référence</li>
+<li><strong>Prix</strong> : prix HT, TVA → PrestaShop calcule automatiquement le prix TTC. Gérez les <strong>impacts prix TTC/HT</strong> selon la règle de taxe applicable</li>
+<li><strong>Stock</strong> : quantité, comportement en rupture (refuser les commandes ou autoriser)</li>
+<li><strong>Images</strong> : uploader les photos, définir l'<strong>image de couverture</strong>, ajouter légende et description</li>
+<li><strong>SEO</strong> : méta-titre, méta-description, URL simplifiée, mot-clé</li>
+<li><strong>Personnalisation</strong> : permettre au client de personnaliser le produit (texte, image)</li>
+</ul>
+<p>Cliquez sur <strong>En ligne</strong> (bouton en haut à droite) pour rendre le produit visible en boutique.</p>`,
+        tip:'<strong>Astuce E5B :</strong> Pensez à toujours <strong>enregistrer</strong> avant de changer d\'onglet dans la fiche produit PrestaShop 9.0 — les modifications non sauvegardées sont perdues lors du changement d\'onglet.'
+      },
+      {
+        title:'Déclinaisons, attributs et packs',sub:'Tailles, couleurs, packs de produits, association',
+        badge:'Catalogue',examBadge:true,
+        demo:'ui-ps9-combinations',
+        explain:`<p><strong>Déclinaisons</strong> (onglet Déclinaisons de la fiche produit) :</p>
+<ul>
+<li>Permettent de proposer des variantes d'un même produit (taille S/M/L, couleur rouge/bleu…)</li>
+<li>Sélectionnez les attributs existants ou créez-en de nouveaux</li>
+<li>Chaque déclinaison peut avoir un <strong>impact prix</strong> (ex: +5€ pour la taille XL)</li>
+<li>Définissez un stock indépendant par déclinaison</li>
+</ul>
+<p><strong>Attributs et caractéristiques</strong> : Catalogue → Attributs et fonctionnalités</p>
+<ul>
+<li><strong>Attribut</strong> : utilisé pour les déclinaisons (Taille, Couleur…)</li>
+<li><strong>Caractéristique</strong> : information descriptive non sélectionnable (Matière, Poids…)</li>
+</ul>
+<p><strong>Pack de produits</strong> : onglet Pack dans la fiche produit — associez plusieurs produits en un bundle.</p>
+<p><strong>Associer deux produits</strong> : onglet Produits associés — produits suggérés sur la fiche.</p>`,
+        tip:'<strong>Créer une marque :</strong> Allez dans <code>Catalogue → Marques et fournisseurs → Marques → Ajouter une marque</code>. Renseignez le nom, le logo et la description SEO.'
+      },
+      {
+        title:'Catégories, clients et groupes',sub:'Arborescence catalogue, clients, groupes de clients',
+        badge:'Catalogue & Clients',examBadge:true,
+        demo:'ui-ps9-categories',
+        explain:`<p><strong>Catégories</strong> : Catalogue → Catégories</p>
+<ul>
+<li>Créez des catégories et sous-catégories pour organiser votre catalogue</li>
+<li>Rattachez un produit à une ou plusieurs catégories depuis sa fiche (onglet Informations de base)</li>
+<li>La <strong>catégorie par défaut</strong> détermine l'URL SEO du produit</li>
+</ul>
+<p><strong>Clients</strong> : Clients → Clients</p>
+<ul>
+<li>Créer, modifier, consulter l'historique de commandes d'un client</li>
+<li><strong>Groupes de clients</strong> (Clients → Groupes) : permettent d'appliquer des remises spécifiques à un groupe (ex: groupe "Fidèles" avec -10% sur tout le catalogue)</li>
+<li>Affectez un client à un groupe depuis sa fiche client</li>
+</ul>`,
+        tip:'<strong>E5B :</strong> Les groupes de clients sont souvent liés aux promotions de type "prix spécifique". Sachez qu\'un prix spécifique peut être appliqué à un client précis, un groupe, ou toute la boutique.'
+      },
+      {
+        title:'Commandes, retours et avoirs',sub:'Traiter une commande, remboursements, SAV',
+        badge:'Commandes',examBadge:true,
+        demo:'ui-ps9-orders',
+        explain:`<p><strong>Commandes</strong> : Commandes → Commandes</p>
+<ul>
+<li>Créer une commande manuellement : bouton "Ajouter une commande"</li>
+<li>Changer le statut d'une commande (En attente de paiement → Paiement accepté → Expédié…)</li>
+<li>Traiter les <strong>messages clients</strong> depuis la fiche commande</li>
+</ul>
+<p><strong>Retours et avoirs</strong> :</p>
+<ul>
+<li><strong>Paramétrer les conditions de retour</strong> : Service Client → Retours marchandises</li>
+<li>Depuis une fiche commande, créer un <strong>avoir</strong> (remboursement partiel ou total)</li>
+<li>Remboursement partiel = sélectionner les articles et quantités à rembourser</li>
+</ul>
+<p><strong>SAV</strong> : Service Client → Messages prédéfinis → créez des modèles de réponse réutilisables pour les demandes fréquentes.</p>`,
+        tip:'<strong>Réclamations :</strong> Dans PrestaShop 9.0, les messages clients se trouvent dans <code>Service Client → Service Client</code>. Vous pouvez y répondre directement et changer le statut du ticket.'
+      },
+      {
+        title:'Promotions : catalogue, panier, prix spécifique',sub:'Créer et gérer toutes les formes de remises',
+        badge:'Promotions',examBadge:true,
+        demo:'ui-ps9-promotions',
+        explain:`<p>PrestaShop 9.0 propose 3 types de promotions :</p>
+<ul>
+<li><strong>Promotions catalogue</strong> (Catalogue → Promotions catalogue) : remise appliquée à une sélection de produits, sans code. Ex: -20% sur toute la catégorie "Été"</li>
+<li><strong>Promotions panier</strong> (Catalogue → Bons de réduction) : code promo saisi par le client au moment du paiement. Peut être en % ou en montant fixe, avec ou sans condition (montant min, transporteur…)</li>
+<li><strong>Prix spécifique</strong> (fiche produit → onglet Prix → Prix spécifiques) : prix particulier appliqué à un client, un groupe ou à partir d'une quantité définie</li>
+</ul>`,
+        tip:'<strong>Différence clé E5B :</strong> Promotion catalogue = automatique sans action client. Promotion panier = le client saisit un code. Prix spécifique = ciblage précis par client/groupe/quantité. Ces distinctions tombent souvent à l\'épreuve.'
+      },
+      {
+        title:'Modules, apparence et utilisateurs PS',sub:'Configurer les modules clés, SEO, collaborateurs',
+        badge:'Modules & Admin',examBadge:true,
+        demo:'ui-ps9-modules',
+        explain:`<p><strong>Modules au programme</strong> (Modules → Gestionnaire de modules) :</p>
+<ul>
+<li><strong>Carrousel</strong> : slider de la page d'accueil — configurez les images et les liens</li>
+<li><strong>Produits phares</strong> : sélectionnez les produits mis en avant sur l'accueil</li>
+<li><strong>Menu Principal</strong> : gérez les liens affichés dans la navigation</li>
+<li><strong>Bloc Texte</strong> : ajouter du texte libre sur la page d'accueil</li>
+<li><strong>Réassurance</strong> : affiche des icônes de confiance (livraison, retour, paiement sécurisé)</li>
+<li><strong>Bouton réseaux sociaux</strong> : partage sur les fiches produits</li>
+<li><strong>Commentaires Produits</strong> : avis clients sur les produits</li>
+<li><strong>Chèque</strong> : activer/désactiver le paiement par chèque</li>
+</ul>
+<p><strong>Collaborateurs</strong> : Paramètres → Équipe → Employés → Ajouter un employé. Attribuez un <strong>profil</strong> (SuperAdmin, Logisticien, Commercial…) qui définit les permissions.</p>`,
+        tip:'<strong>Alias SEO :</strong> Paramètres → Trafic & SEO → Liste des alias → Ajouter. Permet de rediriger une URL vers une autre (ex: "soldes" vers la catégorie promotion).'
+      }
+    ]
+  },
+  {
+    id:'seo-e5b',cls:'mix-t',icon:'📈',
+    title:'SEO — WordPress & PrestaShop 9.0',
+    desc:'Référencement au programme E5B : Yoast, méta-données, structure.',
+    tags:['SEO','Mixte','E5B'],
+    steps:[
+      {
+        title:'Structurer le texte pour le SEO',sub:'Titres, sous-titres, mots-clés, liens',
+        badge:'SEO · Fondamentaux',examBadge:true,
+        demo:'code-seo-structure',
+        explain:`<p>Sur <strong>WordPress comme PrestaShop 9.0</strong>, la structure du texte est fondamentale pour le référencement :</p>
+<ul>
+<li><strong>H1</strong> : un seul par page, contient le mot-clé principal</li>
+<li><strong>H2 / H3</strong> : sous-sections organisées logiquement</li>
+<li><strong>Mots-clés</strong> : présents dans le titre, les premiers paragraphes et les sous-titres</li>
+<li><strong>Liens internes</strong> : relier vos pages entre elles améliore le référencement et la navigation</li>
+<li><strong>Liens externes</strong> : vers des sources de qualité, utilisez l'attribut <code>target="_blank"</code> pour ouvrir dans un nouvel onglet</li>
+</ul>
+<p>Sur WordPress, utilisez les <strong>blocs Gutenberg H2/H3</strong> pour structurer. Sur PrestaShop, la description longue du produit supporte le HTML — utilisez les balises de titre dans l'éditeur.</p>`,
+        tip:'<strong>E5B :</strong> Pensez aussi aux <strong>textes alternatifs des images</strong> (attribut alt) — ils sont au programme sur les deux CMS et contribuent au référencement image.'
+      },
+      {
+        title:'Yoast SEO sur WordPress',sub:'Activer, configurer, optimiser chaque page',
+        badge:'WordPress · Yoast',examBadge:true,
+        demo:'ui-yoast-full',
+        explain:`<p><strong>Activer Yoast</strong> : Extensions → Extensions installées → Yoast SEO → Activer</p>
+<p>Configuration initiale : suivez l'assistant de configuration Yoast (onglet Yoast → Tableau de bord → Assistant de configuration).</p>
+<p>Sur chaque article/page, le panneau Yoast en bas de l'éditeur permet :</p>
+<ul>
+<li><strong>Requête cible</strong> : saisissez le mot-clé sur lequel vous voulez vous positionner</li>
+<li><strong>Méta titre</strong> : titre affiché dans les résultats Google (55-60 caractères)</li>
+<li><strong>Méta description</strong> : résumé affiché sous le titre dans Google (150-160 caractères)</li>
+<li>Yoast vérifie automatiquement la densité du mot-clé, la longueur du texte, la lisibilité…</li>
+</ul>
+<p>Les <strong>étiquettes et balises</strong> se renseignent dans le panneau de droite de l'éditeur (catégories, étiquettes).</p>`,
+        tip:'<strong>Feux tricolores Yoast :</strong> Vert = optimisé, Orange = peut mieux faire, Rouge = problème à corriger. À l\'épreuve, visez un maximum de feux verts sur la page que vous optimisez.'
+      },
+      {
+        title:'SEO sur PrestaShop 9.0',sub:'Méta-données produits, URLs, alias, balise titre',
+        badge:'PrestaShop 9.0 · SEO',examBadge:true,
+        demo:'ui-ps9-seo',
+        explain:`<p>Sur PrestaShop 9.0, le SEO se configure à plusieurs niveaux :</p>
+<ul>
+<li><strong>Fiche produit → onglet SEO</strong> : renseignez le méta-titre, la méta-description et l'URL simplifiée de chaque produit</li>
+<li><strong>Catégories</strong> : même principe — chaque catégorie a son onglet SEO</li>
+<li><strong>Pages CMS</strong> : Design → Pages → éditer chaque page → onglet SEO</li>
+<li><strong>URLs simplifiées</strong> : Paramètres → Trafic & SEO → URLs simplifiées → Activer (indispensable pour des URLs lisibles)</li>
+<li><strong>Alias</strong> : Paramètres → Trafic & SEO → Liste des alias → créer des redirections</li>
+<li><strong>Balise titre globale</strong> : Paramètres → Trafic & SEO → Informations boutique (méta-titre et méta-description par défaut)</li>
+</ul>`,
+        tip:'<strong>E5B :</strong> Entraînez-vous à renseigner le méta-titre, la méta-description ET le mot-clé sur une fiche produit PrestaShop. Ces trois champs sont distincts et tous au programme.'
+      }
+    ]
+  }
+];
+
+function renderRevHome(){
+  rState.screen='home';rState.trackId=null;rState.stepIdx=0;rState.done=[];
+  document.getElementById('revPanel').innerHTML=`
+    <div class="rev-home">
+      <div>
+        <div class="rev-title">📖 Révision Guidée</div>
+        <div class="rev-sub">Tutoriels pas-à-pas · Fonctionnalités officielles E5B</div>
+      </div>
+      <div class="exam-banner" style="font-size:.76rem">
+        🎓 Contenu basé sur la <strong>circulaire nationale BTS NDRC 2025-2026</strong><br>
+        WordPress · Astra · Spectra · Yoast &nbsp;|&nbsp; PrestaShop 9.0 · Educintel
+      </div>
+      <div class="rev-tracks">
+        ${revTracks.map(t=>`
+          <div class="rev-track ${t.cls}" onclick="startTrack('${t.id}')">
+            <div class="rt-icon">${t.icon}</div>
+            <div class="rt-info">
+              <div class="rt-title">${t.title}</div>
+              <div class="rt-desc">${t.desc}</div>
+              <div class="rt-meta">${t.tags.map(g=>`<span class="rt-tag">${g}</span>`).join('')}</div>
+            </div>
+            <div class="rt-arrow">›</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function startTrack(id){
+  rState.trackId=id;rState.stepIdx=0;rState.done=[];rState.screen='track';renderStepList();
+}
+
+function renderStepList(){
+  const tr=revTracks.find(t=>t.id===rState.trackId);
+  document.getElementById('revPanel').innerHTML=`
+    <div class="tut-wrap">
+      <div class="tut-header">
+        <button class="tut-back" onclick="renderRevHome()">← Retour</button>
+        <div class="tut-heading">${tr.icon} ${tr.title}</div>
+      </div>
+      <div class="tut-steps-nav">
+        ${tr.steps.map((s,i)=>`
+          <div class="step-item ${rState.done.includes(i)?'done':''} ${rState.stepIdx===i&&rState.screen==='step'?'active-step':''}" onclick="openStep(${i})">
+            <div class="step-num">${i+1}</div>
+            <div class="step-info">
+              <div class="step-title">${s.title}</div>
+              <div class="step-sub">${s.sub}</div>
+            </div>
+            <div class="step-arrow"></div>
+          </div>`).join('')}
+      </div>
+      <button class="nxtbtn" onclick="openStep(${Math.min(rState.stepIdx,tr.steps.length-1)})">
+        ${rState.done.length===0?'Commencer →':'Reprendre →'}
+      </button>
+    </div>`;
+}
+
+function openStep(idx){
+  rState.stepIdx=idx;rState.screen='step';
+  const tr=revTracks.find(t=>t.id===rState.trackId);
+  const s=tr.steps[idx];const isLast=idx===tr.steps.length-1;
+  const demoHtml=buildDemo(s.demo);
+  document.getElementById('revPanel').innerHTML=`
+    <div class="tut-wrap">
+      <div class="tut-header">
+        <button class="tut-back" onclick="renderStepList()">← Plan</button>
+        <div class="tut-heading">Étape ${idx+1}/${tr.steps.length} — ${s.title}</div>
+      </div>
+      <div class="step-content">
+        <div class="step-content-header">
+          <div>
+            <div class="sc-title">${s.title}</div>
+            <div style="font-size:.76rem;color:var(--muted)">${s.sub}</div>
+          </div>
+          <div style="display:flex;gap:4px;align-items:center;flex-shrink:0">
+            <span class="sc-badge">${s.badge}</span>
+            ${s.examBadge?'<span class="sc-exam-badge">E5B</span>':''}
+          </div>
+        </div>
+        <div class="demo-zone">
+          <div class="demo-bar">
+            <div class="demo-dots">
+              <div class="demo-dot" style="background:#ef4444"></div>
+              <div class="demo-dot" style="background:var(--gold)"></div>
+              <div class="demo-dot" style="background:var(--green)"></div>
+            </div>
+            <span class="demo-label">Démonstration · Interface</span>
+          </div>
+          <div class="demo-body">${demoHtml}</div>
+        </div>
+        <div class="step-explain">${s.explain}</div>
+        <div class="tip-box">
+          <div class="tip-icon">💡</div>
+          <div class="tip-text">${s.tip}</div>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="step-nav-btn prev" onclick="prevStep()" ${idx===0?'disabled':''}>← Précédent</button>
+        <button class="step-nav-btn next" onclick="nextStep()">${isLast?'✅ Terminer':'Suivant →'}</button>
+      </div>
+    </div>`;
+  if(!rState.done.includes(idx))rState.done.push(idx);
+  document.getElementById('revPanel').scrollTop=0;
+}
+
+function prevStep(){if(rState.stepIdx>0)openStep(rState.stepIdx-1);}
+function nextStep(){
+  const tr=revTracks.find(t=>t.id===rState.trackId);
+  if(rState.stepIdx<tr.steps.length-1)openStep(rState.stepIdx+1);
+  else renderTrackComplete();
+}
+function renderTrackComplete(){
+  const tr=revTracks.find(t=>t.id===rState.trackId);rState.screen='complete';
+  document.getElementById('revPanel').innerHTML=`
+    <div class="tut-complete">
+      <div class="tc-emoji">🎓</div>
+      <div class="tc-title">Section terminée !</div>
+      <div class="tc-sub">Bravo ! Vous avez complété <strong>${tr.title}</strong>. Testez vos connaissances avec le quiz E5B correspondant.</div>
+      <div class="tc-acts">
+        <button class="rbtn p" onclick="goQuizFromRev()">🧠 Faire un quiz E5B</button>
+        <button class="rbtn s" onclick="renderRevHome()">← Autres révisions</button>
+        <button class="rbtn s" onclick="goChat()">💬 Poser une question</button>
+      </div>
+    </div>`;
+}
+
+function buildDemo(type){
+  switch(type){
+    case 'ui-astra-customize':
+      return `<div class="ui-demo"><div class="ui-bar"><div class="ui-bar-icon">🔵</div><div class="ui-bar-title">Apparence → Personnaliser (Astra)</div></div><div style="display:flex;gap:9px"><div style="width:140px;flex-shrink:0"><div class="ui-menu"><div class="ui-menu-item ui-active"><span>🏠</span>Identité du site</div><div class="ui-menu-item"><span>🎨</span>Couleurs</div><div class="ui-menu-item"><span>🔤</span>Typographie</div><div class="ui-menu-item"><span>📐</span>En-tête</div><div class="ui-menu-item"><span>📄</span>Blog</div><div class="ui-menu-item"><span>🦶</span>Pied de page</div></div></div><div style="flex:1"><div class="ui-content-area"><div class="ui-row"><div class="ui-label">Titre du site</div><div class="ui-field active" style="display:flex;align-items:center;padding:0 7px;font-size:.69rem">Mon Site BTS NDRC</div></div><div class="ui-row"><div class="ui-label">Slogan</div><div class="ui-field" style="display:flex;align-items:center;padding:0 7px;font-size:.69rem">Votre slogan ici</div></div><div class="ui-row"><div class="ui-label">Logo</div><div class="ui-field" style="display:flex;align-items:center;padding:0 7px;font-size:.69rem">Sélectionner une image…</div></div><div class="ui-row"><div class="ui-label">Icône du site</div><div class="ui-field" style="display:flex;align-items:center;padding:0 7px;font-size:.69rem">512×512 px recommandé</div></div><div class="ui-btn-row"><button class="ui-btn primary">Publier</button><button class="ui-btn sec">Aperçu</button></div></div></div></div></div>`;
+    case 'ui-spectra-blocks':
+      return `<div class="ui-demo"><div class="ui-bar"><div class="ui-bar-icon">🧩</div><div class="ui-bar-title">Éditeur Gutenberg — Blocs Spectra</div></div><div class="ui-content-area"><div style="font-size:.7rem;color:var(--muted);margin-bottom:7px">Blocs Spectra disponibles (programme E5B)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px"><div style="padding:5px 8px;border-radius:6px;border:1px solid rgba(0,185,235,.25);background:rgba(0,185,235,.06);font-size:.69rem;color:var(--wp)">🎠 Slider</div><div style="padding:5px 8px;border-radius:6px;border:1px solid rgba(0,185,235,.25);background:rgba(0,185,235,.06);font-size:.69rem;color:var(--wp)">📋 Formulaire</div><div style="padding:5px 8px;border-radius:6px;border:1px solid rgba(0,185,235,.25);background:rgba(0,185,235,.06);font-size:.69rem;color:var(--wp)">❓ FAQ</div><div style="padding:5px 8px;border-radius:6px;border:1px solid rgba(0,185,235,.25);background:rgba(0,185,235,.06);font-size:.69rem;color:var(--wp)">⭐ Témoignages</div><div style="padding:5px 8px;border-radius:6px;border:1px solid rgba(0,185,235,.25);background:rgba(0,185,235,.06);font-size:.69rem;color:var(--wp)">👥 Équipe</div><div style="padding:5px 8px;border-radius:6px;border:1px solid rgba(0,185,235,.25);background:rgba(0,185,235,.06);font-size:.69rem;color:var(--wp)">🗺️ Google Map</div><div style="padding:5px 8px;border-radius:6px;border:1px solid rgba(0,185,235,.25);background:rgba(0,185,235,.06);font-size:.69rem;color:var(--wp)">⏱️ Countdown</div><div style="padding:5px 8px;border-radius:6px;border:1px solid rgba(var(--gold-rgb),.25);background:rgba(251,191,36,.06);font-size:.69rem;color:var(--gold)">💬 Pop Up Builder</div></div><div style="margin-top:7px;font-size:.68rem;color:var(--muted)">⚠️ Fonctionnalités de base uniquement (pas les options avancées)</div></div></div>`;
+    case 'ui-wp-content':
+      return `<div class="ui-demo"><div class="ui-bar"><div class="ui-bar-icon">📝</div><div class="ui-bar-title">Articles → Ajouter un article</div></div><div class="ui-content-area"><div class="ui-row"><div class="ui-label">Titre</div><div class="ui-field active" style="display:flex;align-items:center;padding:0 7px;font-size:.69rem">Mon premier article E5B</div></div><div style="margin:5px 0;font-size:.69rem;color:var(--muted)">Blocs disponibles : ¶ Titre · ¶ Paragraphe · 🖼️ Image · 🖼️ Galerie · ⬛ Tableau · 📻 Audio · 📎 Fichier…</div><div style="display:flex;gap:8px;margin-top:5px"><div style="flex:1"><div style="font-size:.68rem;color:var(--muted);margin-bottom:4px">Catégories</div><div style="font-size:.69rem;padding:3px 7px;border-radius:5px;background:rgba(0,185,235,.1);color:var(--wp);border:1px solid rgba(0,185,235,.2);display:inline-block">✓ E-commerce</div></div><div style="flex:1"><div style="font-size:.68rem;color:var(--muted);margin-bottom:4px">Étiquettes</div><div style="font-size:.69rem;color:var(--text)">wordpress, cms</div></div></div><div class="ui-btn-row"><button class="ui-btn primary">Publier</button><button class="ui-btn sec">📌 Épingler</button><button class="ui-btn sec">Brouillon</button></div></div></div>`;
+    case 'ui-wp-menus':
+      return `<div class="ui-demo"><div class="ui-bar"><div class="ui-bar-icon">🗂️</div><div class="ui-bar-title">Apparence → Menus</div></div><div class="ui-content-area"><div style="font-size:.69rem;color:var(--muted);margin-bottom:6px">Structure du menu principal</div><div style="display:flex;flex-direction:column;gap:3px"><div style="padding:4px 8px;border-radius:5px;border:1px solid rgba(0,185,235,.3);background:rgba(0,185,235,.06);font-size:.69rem;color:var(--wp)">🏠 Accueil</div><div style="padding:4px 8px;border-radius:5px;border:1px solid var(--border);background:var(--dark2);font-size:.69rem;color:var(--text)">📄 À propos</div><div style="padding:4px 8px 4px 22px;border-radius:5px;border:1px solid var(--border);background:var(--dark3);font-size:.68rem;color:var(--muted)">↳ Notre équipe (sous-menu)</div><div style="padding:4px 8px;border-radius:5px;border:1px solid var(--border);background:var(--dark2);font-size:.69rem;color:var(--text)">📞 Contact</div><div style="padding:4px 8px;border-radius:5px;border:1px dashed rgba(251,191,36,.4);background:rgba(251,191,36,.04);font-size:.68rem;color:var(--gold)">+ Lien personnalisé</div></div><div style="margin-top:6px;font-size:.68rem;color:var(--muted)">Emplacement : Menu principal Astra ✓</div></div></div>`;
+    case 'ui-yoast-activate':
+      return `<div class="ui-demo"><div class="ui-bar"><div class="ui-bar-icon">📈</div><div class="ui-bar-title">Extensions → Yoast SEO</div></div><div class="ui-content-area"><table class="ui-table"><tr><th>Extension</th><th>Statut</th><th>Action</th></tr><tr><td>Spectra</td><td><span class="ui-badge g">Activé</span></td><td style="font-size:.67rem;color:var(--muted)">Désactiver</td></tr><tr><td><strong style="color:var(--wp)">Yoast SEO</strong></td><td><span class="ui-badge r">Installé</span></td><td><strong style="font-size:.67rem;color:var(--green);cursor:default">→ Activer</strong></td></tr></table><div style="margin-top:8px;padding:7px 9px;border-radius:7px;background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2);font-size:.69rem;color:#fde68a">💡 Yoast est installé mais non activé par défaut sur Educintel — à activer lors de l'épreuve si demandé</div></div></div>`;
+    case 'ui-wp-users':
+      return `<div class="ui-demo"><div class="ui-bar"><div class="ui-bar-icon">👤</div><div class="ui-bar-title">Utilisateurs → Ajouter</div></div><div class="ui-content-area"><div class="ui-row"><div class="ui-label">Identifiant</div><div class="ui-field active" style="display:flex;align-items:center;padding:0 7px;font-size:.69rem">jean.dupont</div></div><div class="ui-row"><div class="ui-label">Rôle</div><div class="ui-field" style="display:flex;align-items:center;padding:0 7px;font-size:.69rem">Auteur ▾</div></div><div style="margin-top:7px;font-size:.68rem;color:var(--muted)">Rôles disponibles :</div><div style="display:flex;flex-direction:column;gap:2px;margin-top:4px"><div style="font-size:.67rem;display:flex;gap:6px"><span style="color:var(--red)">●</span><span>Administrateur — accès complet</span></div><div style="font-size:.67rem;display:flex;gap:6px"><span style="color:var(--gold)">●</span><span>Éditeur — gère tous les contenus</span></div><div style="font-size:.67rem;display:flex;gap:6px"><span style="color:var(--wp)">●</span><span>Auteur — publie ses propres articles</span></div><div style="font-size:.67rem;display:flex;gap:6px"><span style="color:var(--muted)">●</span><span>Contributeur / Abonné</span></div></div></div></div>`;
+    case 'ui-ps9-product':
+      return `<div class="ui-demo"><div class="ui-bar"><div class="ui-bar-icon">🔴</div><div class="ui-bar-title">PrestaShop 9.0 — Nouveau produit</div></div><div style="display:flex;gap:7px;margin-bottom:8px;overflow-x:auto"><div style="padding:4px 10px;border-radius:5px;background:rgba(223,0,103,.15);border:1px solid rgba(223,0,103,.3);font-size:.67rem;color:var(--ps-light);white-space:nowrap">Infos de base</div><div style="padding:4px 10px;border-radius:5px;border:1px solid var(--border);font-size:.67rem;color:var(--muted);white-space:nowrap">Prix</div><div style="padding:4px 10px;border-radius:5px;border:1px solid var(--border);font-size:.67rem;color:var(--muted);white-space:nowrap">Déclinaisons</div><div style="padding:4px 10px;border-radius:5px;border:1px solid var(--border);font-size:.67rem;color:var(--muted);white-space:nowrap">Stock</div><div style="padding:4px 10px;border-radius:5px;border:1px solid var(--border);font-size:.67rem;color:var(--muted);white-space:nowrap">SEO</div></div><div class="ui-content-area"><div class="ui-row"><div class="ui-label">Nom produit</div><div class="ui-field active" style="display:flex;align-items:center;padding:0 7px;font-size:.69rem">T-shirt Coton Bio</div></div><div class="ui-row"><div class="ui-label">Prix HT</div><div class="ui-field" style="display:flex;align-items:center;padding:0 7px;font-size:.69rem">24,90 €</div></div><div class="ui-row"><div class="ui-label">TVA</div><div class="ui-field" style="display:flex;align-items:center;padding:0 7px;font-size:.69rem">20% → TTC : 29,88 €</div></div><div class="ui-btn-row"><button class="ui-btn primary">💾 Enregistrer</button><button class="ui-btn sec">🌐 En ligne</button></div></div></div>`;
+    case 'ui-ps9-combinations':
+      return `<div class="ui-demo"><div class="ui-bar"><div class="ui-bar-icon">🔀</div><div class="ui-bar-title">Fiche produit → Déclinaisons</div></div><div class="ui-content-area"><div style="font-size:.69rem;color:var(--muted);margin-bottom:6px">Attribut : Taille — Valeurs sélectionnées :</div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px"><div style="padding:3px 8px;border-radius:20px;border:1px solid rgba(0,185,235,.3);background:rgba(0,185,235,.08);font-size:.68rem;color:var(--wp)">S</div><div style="padding:3px 8px;border-radius:20px;border:1px solid rgba(0,185,235,.3);background:rgba(0,185,235,.08);font-size:.68rem;color:var(--wp)">M</div><div style="padding:3px 8px;border-radius:20px;border:1px solid rgba(0,185,235,.3);background:rgba(0,185,235,.08);font-size:.68rem;color:var(--wp)">L</div><div style="padding:3px 8px;border-radius:20px;border:1px solid rgba(251,191,36,.3);background:rgba(251,191,36,.08);font-size:.68rem;color:var(--gold)">XL +3€</div></div><table class="ui-table"><tr><th>Déclinaison</th><th>Stock</th><th>Impact prix</th></tr><tr><td>T-shirt / S</td><td>50</td><td>—</td></tr><tr><td>T-shirt / M</td><td>80</td><td>—</td></tr><tr><td>T-shirt / XL</td><td>20</td><td><span class="ui-badge y">+3,00 €</span></td></tr></table></div></div>`;
+    case 'ui-ps9-categories':
+      return `<div class="ui-demo"><div class="ui-bar"><div class="ui-bar-icon">🗂️</div><div class="ui-bar-title">Catalogue → Catégories</div></div><div class="ui-content-area"><div style="display:flex;flex-direction:column;gap:3px;margin-bottom:8px"><div style="padding:4px 8px;border-radius:5px;border:1px solid rgba(223,0,103,.3);background:rgba(223,0,103,.06);font-size:.69rem;color:var(--ps-light)">📁 Vêtements</div><div style="padding:4px 8px 4px 22px;border-radius:5px;border:1px solid var(--border);background:var(--dark3);font-size:.68rem;color:var(--muted)">↳ Homme</div><div style="padding:4px 8px 4px 22px;border-radius:5px;border:1px solid var(--border);background:var(--dark3);font-size:.68rem;color:var(--muted)">↳ Femme</div><div style="padding:4px 8px;border-radius:5px;border:1px solid var(--border);background:var(--dark2);font-size:.69rem;color:var(--text)">📁 Accessoires</div></div><div style="font-size:.68rem;color:var(--muted)">Clients → Groupes :</div><div style="display:flex;gap:5px;margin-top:4px"><div style="padding:2px 7px;border-radius:4px;background:rgba(34,197,94,.1);color:#4ade80;font-size:.67rem;border:1px solid rgba(34,197,94,.2)">Visiteurs</div><div style="padding:2px 7px;border-radius:4px;background:rgba(0,185,235,.1);color:var(--wp);font-size:.67rem;border:1px solid rgba(0,185,235,.2)">Clients</div><div style="padding:2px 7px;border-radius:4px;background:rgba(251,191,36,.1);color:var(--gold);font-size:.67rem;border:1px solid rgba(251,191,36,.2)">Fidèles -10%</div></div></div></div>`;
+    case 'ui-ps9-orders':
+      return `<div class="ui-demo"><div class="ui-bar"><div class="ui-bar-icon">🛒</div><div class="ui-bar-title">Commandes → Commandes</div></div><div class="ui-content-area"><table class="ui-table"><tr><th>N°</th><th>Client</th><th>Total</th><th>Statut</th></tr><tr><td>#0042</td><td>M. Dupont</td><td>89,90€</td><td><span class="ui-badge g">Expédié</span></td></tr><tr><td>#0043</td><td>Mme Martin</td><td>34,50€</td><td><span class="ui-badge y">En prépa.</span></td></tr><tr><td>#0044</td><td>M. Bernard</td><td>12,00€</td><td><span class="ui-badge r">Retour</span></td></tr></table><div style="margin-top:7px;display:flex;gap:5px"><div style="padding:3px 8px;border-radius:5px;border:1px solid var(--border);font-size:.67rem;color:var(--muted)">💬 Msg prédéfinis SAV</div><div style="padding:3px 8px;border-radius:5px;border:1px solid var(--border);font-size:.67rem;color:var(--muted)">📄 Créer avoir</div></div></div></div>`;
+    case 'ui-ps9-promotions':
+      return `<div class="ui-demo"><div class="ui-bar"><div class="ui-bar-icon">🏷️</div><div class="ui-bar-title">Catalogue → Promotions</div></div><div class="ui-content-area"><table class="ui-table"><tr><th>Type</th><th>Valeur</th><th>Condition</th></tr><tr><td><span class="ui-badge g">Catalogue</span></td><td>-20%</td><td>Catégorie Été</td></tr><tr><td><span class="ui-badge y">Panier</span></td><td>-15€</td><td>Code NDRC2026</td></tr><tr><td><span class="ui-badge r">Prix spéc.</span></td><td>24,90€</td><td>Groupe Fidèles</td></tr></table><div style="margin-top:7px;font-size:.68rem;color:var(--muted)">Catalogue = auto · Panier = code client · Prix spécifique = ciblé</div></div></div>`;
+    case 'ui-ps9-modules':
+      return `<div class="ui-demo"><div class="ui-bar"><div class="ui-bar-icon">🔌</div><div class="ui-bar-title">Modules → Gestionnaire</div></div><table class="ui-table"><tr><th>Module</th><th>Statut</th></tr><tr><td>Carrousel</td><td><span class="ui-badge g">Activé</span></td></tr><tr><td>Produits phares</td><td><span class="ui-badge g">Activé</span></td></tr><tr><td>Réassurance</td><td><span class="ui-badge g">Activé</span></td></tr><tr><td>Menu Principal</td><td><span class="ui-badge g">Activé</span></td></tr><tr><td>Commentaires Produits</td><td><span class="ui-badge y">Désactivé</span></td></tr><tr><td>Chèque</td><td><span class="ui-badge y">Désactivé</span></td></tr></table><div style="margin-top:6px;font-size:.67rem;color:var(--muted)">Employés : Paramètres → Équipe → Ajouter employé + profil</div></div>`;
+    case 'code-seo-structure':
+      return `<div class="demo-screen"><span class="cmt">// Structure SEO — WordPress & PrestaShop 9.0</span>\n\n<span class="tag">&lt;h1&gt;</span><span class="hl">  Mot-clé principal (1 seul par page)  </span><span class="tag">&lt;/h1&gt;</span>\n<span class="tag">&lt;h2&gt;</span>Sous-partie 1<span class="tag">&lt;/h2&gt;</span>\n<span class="tag">&lt;h2&gt;</span>Sous-partie 2<span class="tag">&lt;/h2&gt;</span>\n<span class="tag">&lt;h3&gt;</span>Détail<span class="tag">&lt;/h3&gt;</span>\n\n<span class="kw">Liens internes</span>  <span class="str">→ relier vos pages entre elles</span>\n<span class="kw">Liens externes</span>  <span class="str">→ sources de qualité</span>\n\n<span class="tag">&lt;img</span> <span class="attr">alt=</span><span class="str">"mot-clé descriptif"</span>\n      <span class="attr">title=</span><span class="str">"titre de l'image"</span><span class="tag">&gt;</span>\n\n<span class="cmt">// Légende + description : aussi au programme !</span></div>`;
+    case 'ui-yoast-full':
+      return `<div class="ui-demo"><div class="ui-bar"><div class="ui-bar-icon">📈</div><div class="ui-bar-title">Yoast SEO — Analyse article</div></div><div class="ui-content-area"><div class="ui-row"><div class="ui-label">Requête cible</div><div class="ui-field active" style="display:flex;align-items:center;padding:0 7px;font-size:.69rem">création site WordPress</div></div><div class="ui-row"><div class="ui-label">Méta titre</div><div class="ui-field" style="display:flex;align-items:center;padding:0 7px;font-size:.69rem">Créer un site WP | MonSite (58 car.)</div></div><div class="ui-row"><div class="ui-label">Méta description</div><div class="ui-field" style="display:flex;align-items:center;padding:0 7px;font-size:.69rem">Apprenez à créer… (152 car.) ✓</div></div><div style="margin-top:7px"><div style="font-size:.68rem;color:var(--muted);margin-bottom:4px">Analyse Yoast :</div><div style="display:flex;flex-direction:column;gap:3px"><div style="font-size:.67rem;display:flex;gap:5px"><span style="color:var(--green)">●</span>Mot-clé dans le H1</div><div style="font-size:.67rem;display:flex;gap:5px"><span style="color:var(--green)">●</span>Méta description optimisée</div><div style="font-size:.67rem;display:flex;gap:5px"><span style="color:var(--gold)">●</span>Longueur texte : 650 mots (min. 300 ✓)</div></div></div></div></div>`;
+    case 'ui-ps9-seo':
+      return `<div class="ui-demo"><div class="ui-bar"><div class="ui-bar-icon">📈</div><div class="ui-bar-title">Fiche produit → Onglet SEO</div></div><div class="ui-content-area"><div class="ui-row"><div class="ui-label">Méta titre</div><div class="ui-field active" style="display:flex;align-items:center;padding:0 7px;font-size:.69rem">T-shirt Bio | MaBoutique PS9</div></div><div class="ui-row"><div class="ui-label">Méta description</div><div class="ui-field" style="display:flex;align-items:center;padding:0 7px;font-size:.69rem">T-shirt 100% coton bio, durable…</div></div><div class="ui-row"><div class="ui-label">Mot-clé</div><div class="ui-field" style="display:flex;align-items:center;padding:0 7px;font-size:.69rem">t-shirt coton bio</div></div><div class="ui-row"><div class="ui-label">URL simplifiée</div><div class="ui-field" style="display:flex;align-items:center;padding:0 7px;font-size:.69rem">t-shirt-coton-bio</div></div><div style="margin-top:6px;font-size:.67rem;color:var(--muted)">Paramètres → Trafic & SEO → URLs simplifiées : <span style="color:#4ade80">Activé ✓</span></div></div></div>`;
+    default:
+      return `<div class="demo-screen"><span class="cmt">// Démonstration interface</span>\n<span class="str">Contenu de la démonstration</span></div>`;
+  }
+}
+
+function goChat(){switchTab('chat',document.querySelector('.tab-btn'));document.getElementById('chatInput').focus();}
+function goQuizFromRev(){switchTab('quiz',document.querySelectorAll('.tab-btn')[1]);renderQuizHome();}
+
+// Init
+renderQuizHome();
+renderRevHome();
+loadApiKey();
+</script>
+</body>
+</html>
